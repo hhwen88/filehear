@@ -114,7 +114,7 @@
 "settings.title" = "Pengaturan";
 "settings.language" = "Bahasa";
 "settings.language.system" = "Ikuti sistem";
-"settings.language.footer" = "Bahasa antarmuka dan dokumen contoh. Secara bawaan mengikuti bahasa sistem.";
+"settings.language.footer" = "Bahasa antarmuka dan dokumen contoh. Secara bawaan mengikuti bahasa sistem. Layar sistem seperti pemilih berkas dan kamera dokumen akan memakai bahasa ini saat aplikasi dibuka berikutnya.";
 "settings.reading" = "Pembacaan";
 "settings.reading.footer" = "Suara sepenuhnya disintesis di perangkat ini.";
 "settings.display" = "Layar dan aksesibilitas";

@@ -17,13 +17,13 @@ enum DocLegacyParser {
             throw ParseError.corruptedArchive("WordDocument")
         }
         guard wordStream.count >= 0x0200, readUInt16(wordStream, 0) == 0xA5EC else {
-            throw ParseError.corruptedArchive("DOC 文件头")
+            throw ParseError.corruptedArchive("doc header")
         }
 
         let flags = readUInt16(wordStream, 0x000A)
         if flags & 0x0100 != 0 {
             // fEncrypted：正文是加密的，离线也没有密钥可解。
-            throw ParseError.corruptedArchive("加密的 DOC")
+            throw ParseError.corruptedArchive("doc encrypted")
         }
         let tableName = (flags & 0x0200) != 0 ? "1Table" : "0Table"
         guard let tableStream = try container.stream(named: tableName) else {
@@ -33,21 +33,21 @@ enum DocLegacyParser {
         // FIB：csw → rgw97 → cslw → rglw97 → cbRgFcLcb → rgFcLcb
         let csw = Int(readUInt16(wordStream, 32))
         var cursor = 34 + csw * 2
-        guard cursor + 2 <= wordStream.count else { throw ParseError.corruptedArchive("FIB") }
+        guard cursor + 2 <= wordStream.count else { throw ParseError.corruptedArchive("doc fib") }
         let cslw = Int(readUInt16(wordStream, cursor))
         cursor += 2 + cslw * 4
-        guard cursor + 2 <= wordStream.count else { throw ParseError.corruptedArchive("FIB") }
+        guard cursor + 2 <= wordStream.count else { throw ParseError.corruptedArchive("doc fib") }
         let cbRgFcLcb = Int(readUInt16(wordStream, cursor))
         cursor += 2
         // fcClx / lcbClx 是 FibRgFcLcb97 里的第 34 对（0 基索引 33）。
-        guard cbRgFcLcb > 33 else { throw ParseError.corruptedArchive("FIB 版本过旧") }
+        guard cbRgFcLcb > 33 else { throw ParseError.corruptedArchive("doc fib") }
         let clxPair = cursor + 33 * 8
-        guard clxPair + 8 <= wordStream.count else { throw ParseError.corruptedArchive("fcClx") }
+        guard clxPair + 8 <= wordStream.count else { throw ParseError.corruptedArchive("doc fcClx") }
 
         let fcClx = Int(readUInt32(wordStream, clxPair))
         let lcbClx = Int(readUInt32(wordStream, clxPair + 4))
         guard lcbClx > 0, fcClx >= 0, fcClx + lcbClx <= tableStream.count else {
-            throw ParseError.corruptedArchive("Clx")
+            throw ParseError.corruptedArchive("doc clx")
         }
 
         let clx = Array(tableStream[fcClx..<(fcClx + lcbClx)])
@@ -71,17 +71,17 @@ enum DocLegacyParser {
     private static func readPieces(clx: [UInt8], wordStream: [UInt8], tableStream: [UInt8]) throws -> String {
         var index = 0
         while index < clx.count, clx[index] == 0x01 {
-            guard index + 3 <= clx.count else { throw ParseError.corruptedArchive("Clx") }
+            guard index + 3 <= clx.count else { throw ParseError.corruptedArchive("doc clx") }
             let cb = Int(readUInt16(clx, index + 1))
             index += 3 + cb
         }
         guard index + 5 <= clx.count, clx[index] == 0x02 else {
-            throw ParseError.corruptedArchive("Pcdt")
+            throw ParseError.corruptedArchive("doc pcdt")
         }
         let lcb = Int(readUInt32(clx, index + 1))
         let plcStart = index + 5
         guard lcb >= 4, plcStart + lcb <= clx.count else {
-            throw ParseError.corruptedArchive("PlcPcd")
+            throw ParseError.corruptedArchive("doc plc")
         }
 
         let count = (lcb - 4) / 12
@@ -224,7 +224,7 @@ private struct CompoundFile {
         let bytes = [UInt8](data)
         guard bytes.count >= 512,
               bytes[0] == 0xD0, bytes[1] == 0xCF, bytes[2] == 0x11, bytes[3] == 0xE0 else {
-            throw ParseError.corruptedArchive("OLE 容器")
+            throw ParseError.corruptedArchive("ole header")
         }
         self.bytes = bytes
 

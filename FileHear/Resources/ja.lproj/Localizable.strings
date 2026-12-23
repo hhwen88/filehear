@@ -114,7 +114,7 @@
 "settings.title" = "設定";
 "settings.language" = "言語";
 "settings.language.system" = "システムに従う";
-"settings.language.footer" = "インターフェイスとサンプル文書の言語です。初期状態ではシステムの言語に従います。";
+"settings.language.footer" = "インターフェイスとサンプル文書の言語です。初期状態ではシステムの言語に従います。ファイル選択や書類カメラなどシステムの画面も、次回の起動からこの言語になります。";
 "settings.reading" = "読み上げ";
 "settings.reading.footer" = "読み上げはすべてこの端末内で合成されます。";
 "settings.display" = "表示とアクセシビリティ";

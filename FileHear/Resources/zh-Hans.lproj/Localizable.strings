@@ -122,7 +122,7 @@
 "settings.title" = "设置";
 "settings.language" = "语言";
 "settings.language.system" = "跟随系统";
-"settings.language.footer" = "界面与示例文档使用的语言。默认跟随系统语言。";
+"settings.language.footer" = "界面与示例文档使用的语言。默认跟随系统语言。文件选择器、文档相机等系统弹窗会在下次启动 App 后使用同一语言。";
 "settings.reading" = "朗读";
 "settings.reading.footer" = "语音完全在本机合成。";
 "settings.display" = "显示与无障碍";

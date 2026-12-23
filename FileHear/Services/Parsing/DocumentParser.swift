@@ -248,7 +248,7 @@ enum DocumentParser {
         parser.delegate = reader
         parser.shouldProcessNamespaces = false
         guard parser.parse() else {
-            throw ParseError.corruptedArchive("word/document.xml 解析失败")
+            throw ParseError.corruptedArchive("docx document.xml")
         }
 
         var blocks: [ParsedBlock] = []

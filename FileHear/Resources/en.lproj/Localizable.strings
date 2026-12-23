@@ -122,7 +122,7 @@
 "settings.title" = "Settings";
 "settings.language" = "Language";
 "settings.language.system" = "Follow system";
-"settings.language.footer" = "Language of the interface and sample document. FileHear follows your system language by default.";
+"settings.language.footer" = "Language of the interface and sample document. FileHear follows your system language by default. System screens such as the file picker and the document camera switch to this language the next time the app starts.";
 "settings.reading" = "Reading";
 "settings.reading.footer" = "Speech is synthesized entirely on this device.";
 "settings.display" = "Display & accessibility";

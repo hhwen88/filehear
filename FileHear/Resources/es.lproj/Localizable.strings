@@ -114,7 +114,7 @@
 "settings.title" = "Ajustes";
 "settings.language" = "Idioma";
 "settings.language.system" = "Seguir el sistema";
-"settings.language.footer" = "Idioma de la interfaz y del documento de ejemplo. De forma predeterminada sigue el idioma del sistema.";
+"settings.language.footer" = "Idioma de la interfaz y del documento de ejemplo. De forma predeterminada sigue el idioma del sistema. Las pantallas del sistema, como el selector de archivos y la cámara de documentos, usarán este idioma la próxima vez que abras la app.";
 "settings.reading" = "Lectura";
 "settings.reading.footer" = "La voz se sintetiza por completo en este dispositivo.";
 "settings.display" = "Pantalla y accesibilidad";

@@ -114,7 +114,7 @@
 "settings.title" = "Ajustes";
 "settings.language" = "Idioma";
 "settings.language.system" = "Seguir o sistema";
-"settings.language.footer" = "Idioma da interface e do documento de exemplo. Por padrão, o FileHear segue o idioma do sistema.";
+"settings.language.footer" = "Idioma da interface e do documento de exemplo. Por padrão, o FileHear segue o idioma do sistema. Telas do sistema, como o seletor de arquivos e a câmera de documentos, usarão este idioma na próxima vez que você abrir o app.";
 "settings.reading" = "Leitura";
 "settings.reading.footer" = "A fala é sintetizada inteiramente neste aparelho.";
 "settings.display" = "Tela e acessibilidade";

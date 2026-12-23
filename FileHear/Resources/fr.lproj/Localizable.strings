@@ -114,7 +114,7 @@
 "settings.title" = "Réglages";
 "settings.language" = "Langue";
 "settings.language.system" = "Suivre le système";
-"settings.language.footer" = "Langue de l’interface et du document d’exemple. Par défaut, FileHear suit la langue du système.";
+"settings.language.footer" = "Langue de l’interface et du document d’exemple. Par défaut, FileHear suit la langue du système. Les écrans système (sélecteur de fichiers, scanner de documents) adopteront cette langue au prochain lancement.";
 "settings.reading" = "Lecture";
 "settings.reading.footer" = "La voix est entièrement synthétisée sur cet appareil.";
 "settings.display" = "Écran et accessibilité";
