@@ -32,7 +32,7 @@
 "library.continue.detail" = "读到第 %d / %d 章";
 "library.section.all" = "全部文档（%d）";
 "library.empty.title" = "还没有可以听的内容";
-"library.empty.message" = "导入 PDF、EPUB、Word、TXT 或 Markdown 文件即可。所有文字都在这台设备上朗读——不上传，不登录。";
+"library.empty.message" = "导入 PDF、EPUB、Word（DOCX / DOC）、TXT、Markdown、HTML 文件，或直接选一张 JPG / PNG 图片即可。所有文字都在这台设备上朗读——不上传，不登录。";
 "library.search.empty.title" = "没有找到匹配的文档";
 "library.search.empty.message" = "换个关键词试试，或清空搜索框。";
 "library.rename.title" = "重命名文档";
@@ -61,7 +61,7 @@
 "error.emptyText" = "这个文件里没有找到任何文字。";
 "error.emptyDocument" = "这篇文档没有可朗读的文字。";
 "error.zipUnsupported" = "文件内部使用了不支持的压缩方式（%@）。";
-"error.requiresOCR" = "这个 PDF 没有文字层，应该是扫描件。OCR 将在后续版本提供。";
+"error.requiresOCR" = "这个 PDF 没有文字层，应该是扫描件。把这一页存成 JPG / PNG 再导入，FileHear 会用端侧 OCR 识别并朗读。";
 "error.sampleMissing" = "当前构建缺少内置示例文档。";
 
 "sample.title" = "欢迎使用离线听文档";
@@ -122,7 +122,7 @@
 "settings.title" = "设置";
 "settings.language" = "语言";
 "settings.language.system" = "跟随系统";
-"settings.language.footer" = "界面与示例文档使用的语言。默认跟随系统语言。";
+"settings.language.footer" = "界面与示例文档使用的语言。默认跟随系统语言。文件选择器、文档相机等系统弹窗会在下次启动 App 后使用同一语言。";
 "settings.reading" = "朗读";
 "settings.reading.footer" = "语音完全在本机合成。";
 "settings.display" = "显示与无障碍";
@@ -286,3 +286,16 @@
 "lock.error.lockout" = "尝试次数过多，请用设备密码解锁。";
 "lock.error.failed" = "没有识别成功，请再试一次。";
 "lock.error.generic" = "解锁失败，请再试一次。";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "图片";
+"library.import.formats" = "支持 PDF、EPUB、Word（DOCX/DOC）、TXT、Markdown、HTML、JPG、PNG、HEIC";
+"voice.dialect.title" = "中文口音";
+"voice.dialect.auto" = "自动（按正文判断）";
+"voice.dialect.mandarin" = "普通话";
+"voice.dialect.cantonese" = "粤语";
+"voice.quality.title" = "音质";
+"voice.quality.hint" = "当前中文音色是标准音质。到「设置 › 辅助功能 › 朗读内容 › 声音」下载「增强」或「高清」中文音色后，断句和语气会自然很多。";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "从微信、QQ 或邮件收到文件时，选「用其他软件打开」→ FileHear，文件会直接进书库。";

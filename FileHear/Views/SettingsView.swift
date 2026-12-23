@@ -158,6 +158,8 @@ struct SettingsView: View {
                 }
             }
 
+            ChineseDialectPicker()
+
             Toggle(L("player.autoAdvance"), isOn: $settings.autoAdvanceChapter)
             Toggle(L("player.autoNextDocument"), isOn: $settings.autoPlayNextDocument)
             Toggle(L("player.loop"), isOn: $settings.loopCurrentSegment)

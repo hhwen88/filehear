@@ -19,12 +19,16 @@ enum DocumentParser {
             return try parseEPUB(url: url, fallbackTitle: suggestedTitle)
         case .docx:
             return try parseDOCX(url: url, fallbackTitle: suggestedTitle)
+        case .doc:
+            return try DocLegacyParser.parse(url: url, fallbackTitle: suggestedTitle)
         case .markdown:
             return try parseMarkdown(url: url, fallbackTitle: suggestedTitle)
         case .html:
             return try parseHTML(url: url, fallbackTitle: suggestedTitle)
         case .txt:
             return try parsePlainText(url: url, fallbackTitle: suggestedTitle)
+        case .image:
+            return try ImageTextParser.parse(url: url, fallbackTitle: suggestedTitle)
         }
     }
 
@@ -244,7 +248,7 @@ enum DocumentParser {
         parser.delegate = reader
         parser.shouldProcessNamespaces = false
         guard parser.parse() else {
-            throw ParseError.corruptedArchive("word/document.xml 解析失败")
+            throw ParseError.corruptedArchive("docx document.xml")
         }
 
         var blocks: [ParsedBlock] = []

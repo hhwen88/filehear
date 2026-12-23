@@ -30,7 +30,7 @@
 "library.continue.detail" = "%d / %d 章";
 "library.section.all" = "すべてのドキュメント（%d）";
 "library.empty.title" = "まだ聴けるものがありません";
-"library.empty.message" = "PDF・EPUB・Word・TXT・Markdown を読み込んでください。読み上げはすべてこの端末内で行われ、アップロードもログインも不要です。";
+"library.empty.message" = "PDF・EPUB・Word（DOCX / DOC）・TXT・Markdown・HTML ファイル、または JPG / PNG 画像を読み込むだけ。読み上げはすべてこの端末内で行われ、アップロードもログインも不要です。";
 "library.search.empty.title" = "一致するドキュメントがありません";
 "library.search.empty.message" = "別のキーワードを試すか、検索欄をクリアしてください。";
 "library.rename.title" = "ドキュメント名を変更";
@@ -57,7 +57,7 @@
 "error.emptyText" = "このファイルにはテキストが見つかりませんでした。";
 "error.emptyDocument" = "このドキュメントには読み上げ可能なテキストがありませんでした。";
 "error.zipUnsupported" = "ファイル内の圧縮方式に対応していません（%@）。";
-"error.requiresOCR" = "この PDF にはテキスト層がないため、スキャン文書のようです。OCR は今後のバージョンで対応予定です。";
+"error.requiresOCR" = "この PDF にはテキスト層がないため、スキャン文書のようです。ページを JPG / PNG で保存して読み込めば、端末内 OCR で読み上げます。";
 "error.sampleMissing" = "同梱のサンプル文書がこのビルドに含まれていません。";
 
 "sample.title" = "FileHear へようこそ";
@@ -114,7 +114,7 @@
 "settings.title" = "設定";
 "settings.language" = "言語";
 "settings.language.system" = "システムに従う";
-"settings.language.footer" = "インターフェイスとサンプル文書の言語です。初期状態ではシステムの言語に従います。";
+"settings.language.footer" = "インターフェイスとサンプル文書の言語です。初期状態ではシステムの言語に従います。ファイル選択や書類カメラなどシステムの画面も、次回の起動からこの言語になります。";
 "settings.reading" = "読み上げ";
 "settings.reading.footer" = "読み上げはすべてこの端末内で合成されます。";
 "settings.display" = "表示とアクセシビリティ";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "試行回数が多すぎます。デバイスのパスコードで解除してください。";
 "lock.error.failed" = "認識できませんでした。もう一度お試しください。";
 "lock.error.generic" = "ロック解除できませんでした。もう一度お試しください。";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "画像";
+"library.import.formats" = "PDF、EPUB、Word（DOCX/DOC）、TXT、Markdown、HTML、JPG、PNG、HEIC に対応";
+"voice.dialect.title" = "中国語のアクセント";
+"voice.dialect.auto" = "自動（本文から判定）";
+"voice.dialect.mandarin" = "普通話";
+"voice.dialect.cantonese" = "広東語";
+"voice.quality.title" = "音声品質";
+"voice.quality.hint" = "現在の中国語音声は標準品質です。「設定 › アクセシビリティ › 読み上げコンテンツ › 声」で「拡張」または「プレミアム」の中国語音声をダウンロードすると、区切りと抑揚が格段に自然になります。";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "WeChat やメールで受け取ったファイルは「他のアプリで開く」→ FileHear を選ぶと、そのまま書庫に入ります。";

@@ -30,7 +30,7 @@
 "library.continue.detail" = "অধ্যায় %d / %d";
 "library.section.all" = "সব নথি (%d)";
 "library.empty.title" = "এখনও শোনার মতো কিছু নেই";
-"library.empty.message" = "PDF, EPUB, Word, TXT বা Markdown ফাইল আমদানি করুন। পড়ে শোনানো এই ডিভাইসেই হয়: কোনো আপলোড নেই, কোনো অ্যাকাউন্ট নেই।";
+"library.empty.message" = "একটি PDF, EPUB, Word (DOCX/DOC), TXT, Markdown বা HTML ফাইল আমদানি করুন, অথবা সরাসরি একটি JPG / PNG ছবি বেছে নিন। সব লেখা এই ডিভাইসেই পড়া হয় — কোনো আপলোড নেই, কোনো লগইন নেই।";
 "library.search.empty.title" = "কোনো নথি মেলেনি";
 "library.search.empty.message" = "অন্য শব্দ চেষ্টা করুন বা সার্চের ঘরটি খালি করুন।";
 "library.rename.title" = "নথির নাম বদলান";
@@ -57,7 +57,7 @@
 "error.emptyText" = "এই ফাইলে কোনো লেখা পাওয়া যায়নি।";
 "error.emptyDocument" = "এই নথিতে পড়ার মতো লেখা পাওয়া যায়নি।";
 "error.zipUnsupported" = "ফাইলের ভেতরে অসমর্থিত কম্প্রেশন (%@)।";
-"error.requiresOCR" = "এই PDF-এ লেখার স্তর নেই, তাই এটি স্ক্যান করা নথি বলে মনে হচ্ছে। OCR পরের সংস্করণে আসবে।";
+"error.requiresOCR" = "এই PDF-এ লেখার স্তর নেই, এটি স্ক্যান করা নথি বলে মনে হচ্ছে। পাতাটি JPG / PNG হিসেবে সেভ করে আমদানি করুন — FileHear ডিভাইসেই OCR করে পড়ে দেবে।";
 "error.sampleMissing" = "এই বিল্ডে থাকা নমুনা নথিটি অনুপস্থিত।";
 
 "sample.title" = "FileHear-এ স্বাগতম";
@@ -114,7 +114,7 @@
 "settings.title" = "সেটিংস";
 "settings.language" = "ভাষা";
 "settings.language.system" = "সিস্টেম অনুযায়ী";
-"settings.language.footer" = "ইন্টারফেস ও নমুনা নথির ভাষা। ডিফল্টে সিস্টেমের ভাষা অনুসরণ করে।";
+"settings.language.footer" = "ইন্টারফেস ও নমুনা নথির ভাষা। ডিফল্টে সিস্টেমের ভাষা অনুসরণ করে। ফাইল নির্বাচক ও ডকুমেন্ট ক্যামেরার মতো সিস্টেম পর্দা পরের বার অ্যাপ চালু হলে এই ভাষাতেই দেখাবে।";
 "settings.reading" = "পড়ে শোনানো";
 "settings.reading.footer" = "কণ্ঠ সম্পূর্ণভাবে এই ডিভাইসেই তৈরি হয়।";
 "settings.display" = "স্ক্রিন ও অ্যাক্সেসিবিলিটি";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "অনেক চেষ্টা হয়েছে। ডিভাইস কোড দিয়ে আনলক করুন।";
 "lock.error.failed" = "চেনা যায়নি। আবার চেষ্টা করুন।";
 "lock.error.generic" = "আনলক করা যায়নি। আবার চেষ্টা করুন।";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "ছবি";
+"library.import.formats" = "PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG ও HEIC সমর্থিত";
+"voice.dialect.title" = "চীনা উচ্চারণ";
+"voice.dialect.auto" = "স্বয়ংক্রিয় (লেখা দেখে)";
+"voice.dialect.mandarin" = "ম্যান্ডারিন";
+"voice.dialect.cantonese" = "ক্যান্টনিজ";
+"voice.quality.title" = "কণ্ঠের গুণমান";
+"voice.quality.hint" = "এখন যে চীনা কণ্ঠটি আছে তা সাধারণ মানের। সেটিংস › অ্যাক্সেসিবিলিটি › স্পোকেন কনটেন্ট › ভয়েস-এ গিয়ে ‘এনহ্যান্সড’ বা ‘প্রিমিয়াম’ চীনা কণ্ঠ ডাউনলোড করলে থামা ও সুর অনেক স্বাভাবিক হবে।";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "WeChat বা ইমেইলে পাওয়া ফাইলে «অন্য অ্যাপে খুলুন» → FileHear বেছে নিলে ফাইলটি সোজা লাইব্রেরিতে চলে আসবে।";

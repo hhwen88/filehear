@@ -121,11 +121,38 @@ final class LanguageManager: ObservableObject {
     static let shared = LanguageManager()
 
     private static let storageKey = "fh.language"
+    /// 是否由本 App 写过 AppleLanguages（用于「跟随系统」时干净地撤回）。
+    private static let overrideFlagKey = "fh.systemLanguageOverride"
 
     @Published var language: AppLanguage {
         didSet {
             UserDefaults.standard.set(language.rawValue, forKey: Self.storageKey)
+            // 系统渲染的界面（文件选择器、文档相机）不读我们的 lproj，只读进程的 AppleLanguages。
+            // 这里同步一次，下次启动时那些系统按钮就和 App 内语言一致，而不是跟着手机系统语言走。
+            syncSystemLanguageOverride()
         }
+    }
+
+    /// 把「App 内选择的语言」写进进程的 AppleLanguages。
+    ///
+    /// 照片/文件选择器、`VNDocumentCameraViewController` 这类系统 UI 的文案由 iOS 自己渲染，
+    /// 只认 AppleLanguages 与设备语言；不写这一项就会出现「英文界面、中文相机按钮」。
+    /// 该值在进程启动时被框架读取，所以改动会在下一次启动完全生效。
+    func syncSystemLanguageOverride() {
+        let defaults = UserDefaults.standard
+        switch language {
+        case .system:
+            guard defaults.bool(forKey: Self.overrideFlagKey) else { return }
+            defaults.removeObject(forKey: "AppleLanguages")
+            defaults.removeObject(forKey: Self.overrideFlagKey)
+        default:
+            let target = [language.localizationName]
+            if defaults.stringArray(forKey: "AppleLanguages") != target {
+                defaults.set(target, forKey: "AppleLanguages")
+                defaults.set(true, forKey: Self.overrideFlagKey)
+            }
+        }
+        defaults.synchronize()
     }
 
     init() {
@@ -137,6 +164,8 @@ final class LanguageManager: ObservableObject {
         } else {
             self.language = stored
         }
+        // init 里给属性赋值不会触发 didSet，这里补一次，保证启动瞬间系统 UI 语言已对齐。
+        syncSystemLanguageOverride()
     }
 
     /// 当前真正生效的 lproj 名（en / zh-Hans / ja …）。

@@ -30,7 +30,7 @@
 "library.continue.detail" = "%d / %d장";
 "library.section.all" = "전체 문서(%d)";
 "library.empty.title" = "아직 들을 문서가 없습니다";
-"library.empty.message" = "PDF, EPUB, Word, TXT, Markdown 파일을 가져오세요. 읽기는 모두 이 기기에서 이루어지며 업로드나 로그인이 필요 없습니다.";
+"library.empty.message" = "PDF, EPUB, Word(DOCX/DOC), TXT, Markdown, HTML 파일을 가져오거나 JPG / PNG 사진을 고르면 됩니다. 읽기는 모두 이 기기에서 이루어지며 업로드나 로그인이 없습니다.";
 "library.search.empty.title" = "일치하는 문서가 없습니다";
 "library.search.empty.message" = "다른 검색어를 입력하거나 검색창을 비우세요.";
 "library.rename.title" = "문서 이름 변경";
@@ -57,7 +57,7 @@
 "error.emptyText" = "이 파일에서 텍스트를 찾지 못했습니다.";
 "error.emptyDocument" = "이 문서에서 읽을 수 있는 텍스트를 찾지 못했습니다.";
 "error.zipUnsupported" = "파일 안의 압축 방식을 지원하지 않습니다(%@).";
-"error.requiresOCR" = "이 PDF에는 텍스트 레이어가 없어 스캔 문서로 보입니다. OCR은 이후 버전에서 지원할 예정입니다.";
+"error.requiresOCR" = "이 PDF에는 텍스트 레이어가 없어 스캔 문서로 보입니다. 페이지를 JPG / PNG로 저장해 가져오면 기기 내 OCR로 읽어 줍니다.";
 "error.sampleMissing" = "이 빌드에 포함된 샘플 문서가 없습니다.";
 
 "sample.title" = "FileHear에 오신 것을 환영합니다";
@@ -114,7 +114,7 @@
 "settings.title" = "설정";
 "settings.language" = "언어";
 "settings.language.system" = "시스템 설정 따르기";
-"settings.language.footer" = "인터페이스와 샘플 문서의 언어입니다. 기본값은 시스템 언어를 따릅니다.";
+"settings.language.footer" = "인터페이스와 샘플 문서의 언어입니다. 기본값은 시스템 언어를 따릅니다. 파일 선택기와 문서 카메라 같은 시스템 화면도 다음 실행부터 이 언어를 사용합니다.";
 "settings.reading" = "읽기";
 "settings.reading.footer" = "읽기는 모두 이 기기에서 합성됩니다.";
 "settings.display" = "화면 및 손쉬운 사용";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "시도 횟수가 너무 많습니다. 기기 암호로 잠금을 푸세요.";
 "lock.error.failed" = "인식하지 못했습니다. 다시 시도하세요.";
 "lock.error.generic" = "잠금을 해제하지 못했습니다. 다시 시도하세요.";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "이미지";
+"library.import.formats" = "PDF, EPUB, Word(DOCX/DOC), TXT, Markdown, HTML, JPG, PNG, HEIC 지원";
+"voice.dialect.title" = "중국어 발음";
+"voice.dialect.auto" = "자동(본문에서 판별)";
+"voice.dialect.mandarin" = "보통화";
+"voice.dialect.cantonese" = "광둥어";
+"voice.quality.title" = "음성 품질";
+"voice.quality.hint" = "현재 중국어 음성은 표준 품질입니다. 설정 › 손쉬운 사용 › 말하기 콘텐츠 › 음성에서 ‘향상됨’ 또는 ‘프리미엄’ 중국어 음성을 내려받으면 끊어 읽기와 억양이 훨씬 자연스러워집니다.";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "WeChat이나 메일에서 받은 파일은 ‘다른 앱으로 열기’ → FileHear를 고르면 서재로 바로 들어옵니다.";

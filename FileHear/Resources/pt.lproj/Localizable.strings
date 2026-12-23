@@ -30,7 +30,7 @@
 "library.continue.detail" = "Capítulo %d de %d";
 "library.section.all" = "Todos os documentos (%d)";
 "library.empty.title" = "Ainda não há nada para ouvir";
-"library.empty.message" = "Importe um arquivo PDF, EPUB, Word, TXT ou Markdown. A leitura em voz alta acontece aqui, neste aparelho: sem envio e sem conta.";
+"library.empty.message" = "Importe um PDF, EPUB, Word (DOCX/DOC), TXT, Markdown ou HTML, ou escolha diretamente uma foto JPG / PNG. Tudo é lido em voz alta neste aparelho: sem envios, sem conta.";
 "library.search.empty.title" = "Nenhum documento corresponde";
 "library.search.empty.message" = "Tente outra palavra ou limpe o campo de busca.";
 "library.rename.title" = "Renomear documento";
@@ -57,7 +57,7 @@
 "error.emptyText" = "Nenhum texto foi encontrado neste arquivo.";
 "error.emptyDocument" = "Nenhum texto legível foi encontrado neste documento.";
 "error.zipUnsupported" = "Compactação não suportada dentro do arquivo (%@).";
-"error.requiresOCR" = "Este PDF não tem camada de texto, então parece um documento digitalizado. O OCR está previsto para uma versão futura.";
+"error.requiresOCR" = "Este PDF não tem camada de texto: parece um documento digitalizado. Salve a página como JPG/PNG e importe — o FileHear faz OCR no aparelho e lê para você.";
 "error.sampleMissing" = "O documento de exemplo incluído está ausente nesta compilação.";
 
 "sample.title" = "Boas-vindas ao FileHear";
@@ -114,7 +114,7 @@
 "settings.title" = "Ajustes";
 "settings.language" = "Idioma";
 "settings.language.system" = "Seguir o sistema";
-"settings.language.footer" = "Idioma da interface e do documento de exemplo. Por padrão, o FileHear segue o idioma do sistema.";
+"settings.language.footer" = "Idioma da interface e do documento de exemplo. Por padrão, o FileHear segue o idioma do sistema. Telas do sistema, como o seletor de arquivos e a câmera de documentos, usarão este idioma na próxima vez que você abrir o app.";
 "settings.reading" = "Leitura";
 "settings.reading.footer" = "A fala é sintetizada inteiramente neste aparelho.";
 "settings.display" = "Tela e acessibilidade";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "Tentativas demais. Desbloqueie com o código do aparelho.";
 "lock.error.failed" = "Não reconhecido. Tente de novo.";
 "lock.error.generic" = "Não foi possível desbloquear. Tente de novo.";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "Imagem";
+"library.import.formats" = "Compatível com PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG e HEIC";
+"voice.dialect.title" = "Sotaque do chinês";
+"voice.dialect.auto" = "Automático (pelo texto)";
+"voice.dialect.mandarin" = "Mandarim";
+"voice.dialect.cantonese" = "Cantonês";
+"voice.quality.title" = "Qualidade da voz";
+"voice.quality.hint" = "A voz em chinês instalada é a de qualidade padrão. Baixe uma voz chinesa «Aprimorada» ou «Premium» em Ajustes › Acessibilidade › Conteúdo Falado › Vozes para uma entonação bem mais natural.";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "Recebeu um arquivo no WeChat ou no e-mail? Escolha «Abrir com o FileHear» e ele entra na biblioteca.";

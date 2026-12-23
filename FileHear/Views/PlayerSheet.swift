@@ -135,6 +135,9 @@ struct PlayerSheet: View {
                                 .lineLimit(1)
                         }
                     }
+
+                    // 中文听书最常切的两个口音，直接放在播放面板里，不用再翻进音色页。
+                    ChineseDialectPicker()
                 }
 
                 Section {

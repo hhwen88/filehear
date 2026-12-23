@@ -6,9 +6,13 @@ enum FHDocumentFormat: String, Codable, CaseIterable, Sendable {
     case pdf
     case epub
     case docx
+    /// Word 97–2003 的二进制 .doc（CFB 容器 + piece table），不是 .docx 的旧扩展名。
+    case doc
     case txt
     case markdown
     case html
+    /// JPG / JPEG / PNG / HEIC 等位图：走端侧 Vision OCR，读之前先认字。
+    case image
 
     /// 从文件扩展名推断格式。
     static func from(fileExtension ext: String) -> FHDocumentFormat? {
@@ -16,21 +20,31 @@ enum FHDocumentFormat: String, Codable, CaseIterable, Sendable {
         case "pdf": return .pdf
         case "epub": return .epub
         case "docx": return .docx
+        case "doc": return .doc
         case "txt", "text": return .txt
         case "md", "markdown": return .markdown
         case "html", "htm": return .html
+        case "jpg", "jpeg", "png", "heic", "heif": return .image
         default: return nil
         }
     }
+
+    /// 文件选择器与「用其他应用打开」共用的扩展名清单，界面提示也用它。
+    static let supportedExtensions: [String] = [
+        "pdf", "epub", "docx", "doc", "txt", "md", "markdown", "html", "htm",
+        "jpg", "jpeg", "png", "heic", "heif"
+    ]
 
     var displayName: String {
         switch self {
         case .pdf: return "PDF"
         case .epub: return "EPUB"
         case .docx: return "DOCX"
+        case .doc: return "DOC"
         case .txt: return L("format.txt")
         case .markdown: return "Markdown"
         case .html: return "HTML"
+        case .image: return L("format.image")
         }
     }
 
@@ -40,9 +54,11 @@ enum FHDocumentFormat: String, Codable, CaseIterable, Sendable {
         case .pdf: return "D9534F"
         case .epub: return "2F855A"
         case .docx: return "2B6CB0"
+        case .doc: return "1F4E79"
         case .txt: return "6B7280"
         case .markdown: return "805AD5"
         case .html: return "C05621"
+        case .image: return "0E9384"
         }
     }
 }

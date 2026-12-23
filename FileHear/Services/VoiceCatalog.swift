@@ -192,7 +192,33 @@ enum VoiceCatalog {
     private static func score(voice: AVSpeechSynthesisVoice, target: String) -> Int {
         var value = voice.quality.rawValue * 100
         if voice.language.lowercased() == target.lowercased() { value += 20 }
+        // 系统里还躺着一批「趣味音色」（Bells、Boing、Jester…），朗读长文会明显出戏。
+        if isNoveltyVoice(voice.name) { value -= 500 }
         return value
+    }
+
+    private static let noveltyVoiceNames: Set<String> = [
+        "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
+        "good news", "jester", "organ", "superstar", "trinoids", "whisper",
+        "wobble", "zarvox", "grandma", "grandpa", "rocko", "shelley", "sandy",
+        "flo", "eddy", "reed", "junior", "ralph", "kathy", "fred"
+    ]
+
+    private static func isNoveltyVoice(_ name: String) -> Bool {
+        let base = name.lowercased().split(separator: "(").first.map(String.init) ?? name.lowercased()
+        return noveltyVoiceNames.contains(base.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// 某种语言在设备上能拿到的最高音质档位：3 = 优质，2 = 增强，1 = 标准，0 = 未安装。
+    /// 用来在界面上明确告诉用户「还能更好听」，而不是含糊地说「音质不佳」。
+    static func bestQuality(forLanguage code: String) -> Int {
+        let target = normalizedLanguageCode(code)
+        var best = 0
+        for voice in AVSpeechSynthesisVoice.speechVoices()
+        where normalizedLanguageCode(voice.language) == target {
+            best = max(best, voice.quality.rawValue)
+        }
+        return best
     }
 
     /// 粗略的语言探测：脚本优先（假名 / 谚文 / 天城文 / 孟加拉文 / 汉字），否则英文。
