@@ -244,7 +244,7 @@ private struct CompoundFile {
         // DIFAT：头部 109 项 + 后续 DIFAT 扇区链。
         var fatSectorIDs: [Int] = []
         for index in 0..<109 {
-            let value = Int(DocLegacyParser.readUInt32(bytes, 76 + index * 4, default: CompoundFile.freeSector))
+            let value = Int(DocLegacyParser.readUInt32(bytes, 76 + index * 4, default: UInt32(CompoundFile.freeSector)))
             if value >= 0, value < 0xFFFF_FFFA { fatSectorIDs.append(value) }
         }
         var difatSector = difatStart
@@ -254,11 +254,11 @@ private struct CompoundFile {
             guard base + sectorSize <= bytes.count else { break }
             let perSector = sectorSize / 4 - 1
             for index in 0..<perSector {
-                let value = Int(DocLegacyParser.readUInt32(bytes, base + index * 4, default: CompoundFile.freeSector))
+                let value = Int(DocLegacyParser.readUInt32(bytes, base + index * 4, default: UInt32(CompoundFile.freeSector)))
                 if value >= 0, value < 0xFFFF_FFFA { fatSectorIDs.append(value) }
             }
             difatSector = Int(DocLegacyParser.readUInt32(bytes, base + sectorSize - 4,
-                                                         default: CompoundFile.endOfChain))
+                                                         default: UInt32(CompoundFile.endOfChain)))
             difatGuard += 1
         }
         if fatSectorIDs.count > max(fatCount, 1) * 4 {
@@ -272,7 +272,7 @@ private struct CompoundFile {
             guard base + sectorSize <= bytes.count else { continue }
             for index in 0..<(sectorSize / 4) {
                 fatTable.append(Int(DocLegacyParser.readUInt32(bytes, base + index * 4,
-                                                               default: CompoundFile.freeSector)))
+                                                               default: UInt32(CompoundFile.freeSector))))
             }
         }
         fat = fatTable
@@ -286,7 +286,7 @@ private struct CompoundFile {
             guard base + sectorSize <= bytes.count else { break }
             for index in 0..<(sectorSize / 4) {
                 miniTable.append(Int(DocLegacyParser.readUInt32(bytes, base + index * 4,
-                                                                default: CompoundFile.freeSector)))
+                                                                default: UInt32(CompoundFile.freeSector))))
             }
             miniSector = miniSector < fatTable.count ? fatTable[miniSector] : CompoundFile.endOfChain
             miniGuard += 1
