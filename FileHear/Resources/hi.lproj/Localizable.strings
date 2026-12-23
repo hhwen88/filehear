@@ -30,7 +30,7 @@
 "library.continue.detail" = "अध्याय %d / %d";
 "library.section.all" = "सभी दस्तावेज़ (%d)";
 "library.empty.title" = "अभी सुनने के लिए कुछ नहीं है";
-"library.empty.message" = "PDF, EPUB, Word, TXT या Markdown फ़ाइल आयात करें। पढ़कर सुनाना इसी डिवाइस पर होता है: कोई अपलोड नहीं, कोई खाता नहीं।";
+"library.empty.message" = "PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML फ़ाइल आयात करें, या सीधे कोई JPG / PNG फ़ोटो चुनें। पूरा पाठ इसी डिवाइस पर पढ़ा जाता है — कोई अपलोड नहीं, कोई लॉगिन नहीं।";
 "library.search.empty.title" = "कोई दस्तावेज़ नहीं मिला";
 "library.search.empty.message" = "दूसरा शब्द आज़माएँ या खोज फ़ील्ड खाली करें।";
 "library.rename.title" = "दस्तावेज़ का नाम बदलें";
@@ -57,7 +57,7 @@
 "error.emptyText" = "इस फ़ाइल में कोई टेक्स्ट नहीं मिला।";
 "error.emptyDocument" = "इस दस्तावेज़ में पढ़ने योग्य टेक्स्ट नहीं मिला।";
 "error.zipUnsupported" = "फ़ाइल के भीतर असमर्थित कम्प्रेशन (%@)।";
-"error.requiresOCR" = "इस PDF में टेक्स्ट की परत नहीं है, इसलिए यह स्कैन किया दस्तावेज़ लगता है। OCR आगे के संस्करण में आएगा।";
+"error.requiresOCR" = "इस PDF में टेक्स्ट की परत नहीं है, यह स्कैन किया दस्तावेज़ लगता है। पेज को JPG / PNG में सहेजकर आयात करें — FileHear डिवाइस पर ही OCR करके पढ़ देगा।";
 "error.sampleMissing" = "इस बिल्ड में शामिल नमूना दस्तावेज़ मौजूद नहीं है।";
 
 "sample.title" = "FileHear में आपका स्वागत है";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "बहुत प्रयास। डिवाइस कोड से अनलॉक करें।";
 "lock.error.failed" = "पहचान नहीं हुई। फिर कोशिश करें।";
 "lock.error.generic" = "अनलॉक नहीं हो सका। फिर कोशिश करें।";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "छवि";
+"library.import.formats" = "PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG और HEIC समर्थित";
+"voice.dialect.title" = "चीनी उच्चारण";
+"voice.dialect.auto" = "स्वचालित (पाठ से पहचानें)";
+"voice.dialect.mandarin" = "मंदारिन";
+"voice.dialect.cantonese" = "कैंटोनीज़";
+"voice.quality.title" = "आवाज़ की गुणवत्ता";
+"voice.quality.hint" = "अभी चीनी आवाज़ मानक गुणवत्ता की है। सेटिंग्स › एक्सेसिबिलिटी › स्पोकन कंटेंट › आवाज़ें में जाकर ‘एन्हांस्ड’ या ‘प्रीमियम’ चीनी आवाज़ डाउनलोड करें, तो ठहराव और लय बहुत अधिक स्वाभाविक हो जाएगी।";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "WeChat या ईमेल में मिली फ़ाइल पर «अन्य ऐप में खोलें» → FileHear चुनें, फ़ाइल सीधे लाइब्रेरी में आ जाएगी।";

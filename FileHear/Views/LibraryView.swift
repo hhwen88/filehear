@@ -54,14 +54,20 @@ struct LibraryView: View {
         !library.documents.isEmpty
     }
 
+    /// 文件选择器里只出现真正支持的格式：列表来自 `FHDocumentFormat.supportedExtensions`，
+/// 避免用户选中 .pages、.rtf、.zip 之后才在解析阶段失败。
     private var allowedTypes: [UTType] {
-        var types: [UTType] = [.pdf, .plainText, .html]
-        for ext in ["epub", "docx", "md"] {
-            if let type = UTType(filenameExtension: ext) {
-                types.append(type)
-            }
+        var types: [UTType] = [.pdf, .plainText, .html, .jpeg, .png]
+        if let heic = UTType(filenameExtension: "heic") { types.append(heic) }
+        if let heif = UTType(filenameExtension: "heif") { types.append(heif) }
+        for ext in FHDocumentFormat.supportedExtensions {
+            if let type = UTType(filenameExtension: ext) { types.append(type) }
         }
-        return types
+        // Word 97 的 UTI 在部分系统上不会由扩展名自动推断出来，这里显式补一条。
+        if let legacyDoc = UTType("com.microsoft.word.doc") { types.append(legacyDoc) }
+
+        var seen = Set<String>()
+        return types.filter { seen.insert($0.identifier).inserted }
     }
 
     var body: some View {
@@ -449,6 +455,15 @@ struct LibraryView: View {
                         BigActionButton(title: L("library.sample"), systemImage: "text.book.closed", filled: false) {
                             Task { await library.importSampleIfNeeded() }
                         }
+                        Text(L("library.import.formats"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                        Text(L("library.import.external"))
+                            .font(.caption2)
+                            .foregroundColor(.secondary.opacity(0.85))
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 2)
                     }
                     .padding(.horizontal, 32)
                     .padding(.bottom, 40)

@@ -19,12 +19,16 @@ enum DocumentParser {
             return try parseEPUB(url: url, fallbackTitle: suggestedTitle)
         case .docx:
             return try parseDOCX(url: url, fallbackTitle: suggestedTitle)
+        case .doc:
+            return try DocLegacyParser.parse(url: url, fallbackTitle: suggestedTitle)
         case .markdown:
             return try parseMarkdown(url: url, fallbackTitle: suggestedTitle)
         case .html:
             return try parseHTML(url: url, fallbackTitle: suggestedTitle)
         case .txt:
             return try parsePlainText(url: url, fallbackTitle: suggestedTitle)
+        case .image:
+            return try ImageTextParser.parse(url: url, fallbackTitle: suggestedTitle)
         }
     }
 

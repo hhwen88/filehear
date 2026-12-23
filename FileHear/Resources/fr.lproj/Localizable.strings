@@ -30,7 +30,7 @@
 "library.continue.detail" = "Chapitre %d sur %d";
 "library.section.all" = "Tous les documents (%d)";
 "library.empty.title" = "Rien à écouter pour l’instant";
-"library.empty.message" = "Importez un fichier PDF, EPUB, Word, TXT ou Markdown. La lecture se fait à voix haute sur cet appareil : aucun envoi, aucun compte.";
+"library.empty.message" = "Importez un PDF, EPUB, Word (DOCX/DOC), TXT, Markdown ou HTML, ou choisissez simplement une photo JPG / PNG. Tout est lu à voix haute sur cet appareil : aucun envoi, aucun compte.";
 "library.search.empty.title" = "Aucun document ne correspond";
 "library.search.empty.message" = "Essayez un autre mot-clé ou videz le champ de recherche.";
 "library.rename.title" = "Renommer le document";
@@ -57,7 +57,7 @@
 "error.emptyText" = "Aucun texte n’a été trouvé dans ce fichier.";
 "error.emptyDocument" = "Aucun texte lisible n’a été trouvé dans ce document.";
 "error.zipUnsupported" = "Compression non prise en charge dans le fichier (%@).";
-"error.requiresOCR" = "Ce PDF n’a pas de couche texte : il ressemble à un document numérisé. L’OCR est prévu pour une version ultérieure.";
+"error.requiresOCR" = "Ce PDF n’a pas de couche texte : il ressemble à un document numérisé. Enregistrez la page en JPG/PNG et importez-la ; FileHear fera l’OCR sur l’appareil et la lira.";
 "error.sampleMissing" = "Le document d’exemple inclus est absent de cette version.";
 
 "sample.title" = "Bienvenue dans FileHear";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "Trop de tentatives. Déverrouillez avec le code de l’appareil.";
 "lock.error.failed" = "Non reconnu. Réessayez.";
 "lock.error.generic" = "Déverrouillage impossible. Réessayez.";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "Image";
+"library.import.formats" = "Compatible avec PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG et HEIC";
+"voice.dialect.title" = "Accent du chinois";
+"voice.dialect.auto" = "Automatique (d’après le texte)";
+"voice.dialect.mandarin" = "Mandarin";
+"voice.dialect.cantonese" = "Cantonais";
+"voice.quality.title" = "Qualité de la voix";
+"voice.quality.hint" = "La voix chinoise installée est en qualité standard. Téléchargez une voix chinoise « Améliorée » ou « Premium » dans Réglages › Accessibilité › Contenu énoncé › Voix pour une prosodie bien plus naturelle.";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "Un fichier reçu dans WeChat ou par e-mail ? Choisissez « Ouvrir avec FileHear » : il arrive dans la bibliothèque.";

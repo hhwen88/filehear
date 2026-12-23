@@ -32,7 +32,7 @@
 "library.continue.detail" = "Chapter %d of %d";
 "library.section.all" = "All documents (%d)";
 "library.empty.title" = "Nothing to listen to yet";
-"library.empty.message" = "Import a PDF, EPUB, Word, TXT or Markdown file. It is read out loud right here on this device — no upload, no sign-in.";
+"library.empty.message" = "Import a PDF, EPUB, Word (DOCX/DOC), TXT, Markdown or HTML file — or just pick a JPG / PNG photo. Everything is read aloud on this device: no uploads, no account.";
 "library.search.empty.title" = "No documents match";
 "library.search.empty.message" = "Try another keyword, or clear the search field.";
 "library.rename.title" = "Rename document";
@@ -61,7 +61,7 @@
 "error.emptyText" = "No text was found in this file.";
 "error.emptyDocument" = "No readable text was found in this document.";
 "error.zipUnsupported" = "Unsupported compression inside the file (%@).";
-"error.requiresOCR" = "This PDF has no text layer, so it looks like a scanned document. OCR is planned for a later version.";
+"error.requiresOCR" = "This PDF has no text layer, so it looks like a scan. Save the page as JPG/PNG and import the image — FileHear will run on-device OCR and read it.";
 "error.sampleMissing" = "The bundled sample document is missing from this build.";
 
 "sample.title" = "Welcome to FileHear";
@@ -287,3 +287,16 @@
 "lock.error.lockout" = "Too many attempts. Unlock with the device passcode.";
 "lock.error.failed" = "Not recognised. Try again.";
 "lock.error.generic" = "Could not unlock. Try again.";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "Image";
+"library.import.formats" = "Supports PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG and HEIC";
+"voice.dialect.title" = "Chinese accent";
+"voice.dialect.auto" = "Automatic (from the text)";
+"voice.dialect.mandarin" = "Mandarin";
+"voice.dialect.cantonese" = "Cantonese";
+"voice.quality.title" = "Voice quality";
+"voice.quality.hint" = "The Chinese voice installed now is standard quality. Download an Enhanced or Premium Chinese voice in Settings › Accessibility › Spoken Content › Voices for much more natural phrasing.";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "Got a file in WeChat, Mail or another app? Choose “Open with FileHear” and it lands in the library.";

@@ -30,7 +30,7 @@
 "library.continue.detail" = "Bab %d dari %d";
 "library.section.all" = "Semua dokumen (%d)";
 "library.empty.title" = "Belum ada yang bisa didengarkan";
-"library.empty.message" = "Impor berkas PDF, EPUB, Word, TXT, atau Markdown. Pembacaan terjadi di perangkat ini: tanpa unggahan, tanpa akun.";
+"library.empty.message" = "Impor berkas PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, atau HTML, atau pilih langsung foto JPG / PNG. Semua dibacakan di perangkat ini: tanpa unggah, tanpa akun.";
 "library.search.empty.title" = "Tidak ada dokumen yang cocok";
 "library.search.empty.message" = "Coba kata lain atau kosongkan kolom pencarian.";
 "library.rename.title" = "Ganti nama dokumen";
@@ -57,7 +57,7 @@
 "error.emptyText" = "Tidak ada teks yang ditemukan di berkas ini.";
 "error.emptyDocument" = "Tidak ada teks yang bisa dibaca di dokumen ini.";
 "error.zipUnsupported" = "Kompresi tidak didukung di dalam berkas (%@).";
-"error.requiresOCR" = "PDF ini tidak punya lapisan teks, jadi tampak seperti dokumen hasil pindai. OCR akan hadir di versi berikutnya.";
+"error.requiresOCR" = "PDF ini tidak punya lapisan teks, jadi tampak hasil pindai. Simpan halamannya sebagai JPG / PNG lalu impor — FileHear akan menjalankan OCR di perangkat dan membacakannya.";
 "error.sampleMissing" = "Dokumen contoh bawaan tidak ada di build ini.";
 
 "sample.title" = "Selamat datang di FileHear";
@@ -273,3 +273,16 @@
 "lock.error.lockout" = "Terlalu banyak percobaan. Buka dengan kode perangkat.";
 "lock.error.failed" = "Tidak dikenali. Coba lagi.";
 "lock.error.generic" = "Tidak dapat membuka kunci. Coba lagi.";
+
+/* ===== 口音 · 音质 · 新增格式（本轮补充） ===== */
+"format.image" = "Gambar";
+"library.import.formats" = "Mendukung PDF, EPUB, Word (DOCX/DOC), TXT, Markdown, HTML, JPG, PNG, dan HEIC";
+"voice.dialect.title" = "Aksen Mandarin";
+"voice.dialect.auto" = "Otomatis (dari teks)";
+"voice.dialect.mandarin" = "Mandarin";
+"voice.dialect.cantonese" = "Kanton";
+"voice.quality.title" = "Kualitas suara";
+"voice.quality.hint" = "Suara Mandarin yang terpasang masih kualitas standar. Unduh suara Mandarin “Ditingkatkan” atau “Premium” di Pengaturan › Aksesibilitas › Konten Ucapan › Suara agar jeda dan intonasinya jauh lebih alami.";
+
+/* ===== 外部 App 导入提示 ===== */
+"library.import.external" = "Dapat berkas di WeChat atau email? Pilih “Buka dengan FileHear” dan berkas langsung masuk ke pustaka.";

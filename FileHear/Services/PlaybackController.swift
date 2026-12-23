@@ -57,10 +57,25 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     private var document: FHDocument?
     private var chapter: FHChapter?
 
-    private var queue: [Int] = []
+    /// 一次送进合成器的「自然段落」：把同一段里的相邻句子拼成一句长长的 utterance。
+    ///
+    /// 逐句 speak 会把每句都当成独立语调重新起音，听感像机器在念清单；
+    /// 按段落合成后语流连贯，停顿只出现在段尾。`starts` / `lengths` 记录每句在
+    /// 这段文本里的 UTF-16 偏移，`willSpeakRange` 仍然能把高亮精确映射回原句。
+    private struct SpeechBatch {
+        var segmentIndices: [Int]
+        var text: String
+        var starts: [Int]
+        var lengths: [Int]
+    }
+
+    private var queue: [SpeechBatch] = []
     private var consumed = 0
     private var enqueueCursor = 0
     private var activeSegmentIndex = 0
+    private var activeBatch: SpeechBatch?
+    /// 「单句循环」时只合成当前这一句，不要把整段一起循环。
+    private var loopSingleSegment = false
     private var segmentFraction: Double = 0
 
     private var segmentDurations: [Double] = []
@@ -83,6 +98,9 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     override init() {
         super.init()
         synthesizer.delegate = self
+        // 走我们自己的 .playback / .spokenAudio 会话，而不是让合成器另开一路，
+        // 这样锁屏控制、蓝牙耳机与音量归类都正确，也避免二次重采样。
+        synthesizer.usesApplicationAudioSession = true
         AudioSessionManager.configure()
         setupRemoteCommands()
         observeAudioSession()
@@ -106,6 +124,8 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         queue.removeAll()
         consumed = 0
         enqueueCursor = 0
+        activeBatch = nil
+        loopSingleSegment = false
         isPlaying = false
         stopTicker()
 
@@ -198,6 +218,8 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         queue.removeAll()
         consumed = 0
         enqueueCursor = 0
+        activeBatch = nil
+        loopSingleSegment = false
         isPlaying = false
         stopTicker()
         cancelSleepTimer()
@@ -269,6 +291,8 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         queue.removeAll()
         consumed = 0
         enqueueCursor = 0
+        activeBatch = nil
+        loopSingleSegment = false
         setChapter(index: index, segment: targetSegment)
         persistProgress()
         if autoplay {
@@ -327,6 +351,8 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         queue.removeAll()
         consumed = 0
         enqueueCursor = index
+        activeBatch = nil
+        loopSingleSegment = false
         activeSegmentIndex = index
         segmentIndex = index
         segmentFraction = 0
@@ -344,29 +370,78 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         let limit = loop ? 1 : prefetchCount
         var guardCount = 0
 
-        while (queue.count - consumed) < limit && enqueueCursor < chapter.segments.count && guardCount < limit {
-            let segment = chapter.segments[enqueueCursor]
-            synthesizer.speak(makeUtterance(for: segment))
-            queue.append(enqueueCursor)
-            enqueueCursor += 1
+        while (queue.count - consumed) < limit && enqueueCursor < chapter.segments.count && guardCount < max(1, limit) {
+            let batch = makeBatch(startingAt: enqueueCursor, in: chapter, singleSegment: loopSingleSegment || loop)
+            loopSingleSegment = false
+            guard !batch.segmentIndices.isEmpty, !batch.text.isEmpty else {
+                enqueueCursor += max(1, batch.segmentIndices.count)
+                continue
+            }
+            synthesizer.speak(makeUtterance(for: batch))
+            queue.append(batch)
+            enqueueCursor += batch.segmentIndices.count
             guardCount += 1
 
             if loop { break }
         }
     }
 
-    private func makeUtterance(for segment: FHSegment) -> AVSpeechUtterance {
+    /// 同一段里的相邻句子合并成一次合成；中文不加空格，西文补一个空格。
+    /// 每句仍单独记录偏移，高亮与「点哪读哪」不受影响。
+    private func makeBatch(startingAt index: Int, in chapter: FHChapter, singleSegment: Bool) -> SpeechBatch {
+        guard index < chapter.segments.count else {
+            return SpeechBatch(segmentIndices: [], text: "", starts: [], lengths: [])
+        }
+        let first = chapter.segments[index]
+        var text = PronunciationLexicon.shared.spokenText(for: first.text)
+        var batch = SpeechBatch(
+            segmentIndices: [index],
+            text: text,
+            starts: [0],
+            lengths: [text.utf16.count]
+        )
+        guard !singleSegment else { return batch }
+
+        var cursor = index + 1
+        while cursor < chapter.segments.count,
+              batch.segmentIndices.count < 8,
+              text.count < 420,
+              chapter.segments[cursor].paragraphIndex == first.paragraphIndex {
+            let piece = PronunciationLexicon.shared.spokenText(for: chapter.segments[cursor].text)
+            if piece.isEmpty {
+                cursor += 1
+                continue
+            }
+            let separator = PlaybackController.separator(between: text, and: piece)
+            let start = text.utf16.count + separator.utf16.count
+            text += separator + piece
+            batch.segmentIndices.append(cursor)
+            batch.starts.append(start)
+            batch.lengths.append(piece.utf16.count)
+            cursor += 1
+        }
+        batch.text = text
+        return batch
+    }
+
+    private static func separator(between left: String, and right: String) -> String {
+        guard let last = left.last, let first = right.first else { return "" }
+        if last == " " || first == " " || last == "\n" { return "" }
+        if Reflow.isCJK(last) || Reflow.isCJK(first) { return "" }
+        return " "
+    }
+
+    private func makeUtterance(for batch: SpeechBatch) -> AVSpeechUtterance {
         // 送进合成器的是「纠正后」的等长文本：字数不变，所以逐词高亮的偏移仍然对得上；
         // 屏幕上显示的始终是原文。
-        let spoken = PronunciationLexicon.shared.spokenText(for: segment.text)
-        let utterance = AVSpeechUtterance(string: spoken)
+        let utterance = AVSpeechUtterance(string: batch.text)
         utterance.voice = resolvedVoice()
         utterance.rate = utteranceRate(for: settings.speed)
         utterance.pitchMultiplier = 1.0
         utterance.volume = 1.0
         utterance.preUtteranceDelay = 0
-        // 段间留一点呼吸，避免两句粘在一起；不影响逐词高亮。
-        utterance.postUtteranceDelay = 0.04
+        // 段内已经连读，这里只给段尾留一点呼吸，避免下一段顶得太紧。
+        utterance.postUtteranceDelay = batch.segmentIndices.count > 1 ? 0.12 : 0.06
         return utterance
     }
 
@@ -393,8 +468,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             guard self.consumed < self.queue.count else { return }
-            let index = self.queue[self.consumed]
+            let batch = self.queue[self.consumed]
             self.consumed += 1
+            self.activeBatch = batch
+            let index = batch.segmentIndices.first ?? self.activeSegmentIndex
             self.activeSegmentIndex = index
             self.segmentIndex = index
             self.segmentFraction = 0
@@ -417,11 +494,12 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
                 self.pump()
                 return
             }
-            // 队列已空：要么单段循环，要么整章结束。
+            // 队列已空：要么单句循环，要么整章结束。
             if self.settings.loopCurrentSegment, self.isPlaying {
                 self.queue.removeAll()
                 self.consumed = 0
                 self.enqueueCursor = self.segmentIndex
+                self.loopSingleSegment = true
                 self.pump()
                 return
             }
@@ -442,18 +520,38 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
                            utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            guard let chapter = self.chapter,
-                  self.activeSegmentIndex < chapter.segments.count else { return }
-            let segment = chapter.segments[self.activeSegmentIndex]
-            let location = segment.charStart + characterRange.location
-            let length = characterRange.length
+            guard let chapter = self.chapter, let batch = self.activeBatch else { return }
+            // 一次 utterance 可能覆盖整段里的多句：先定位是第几句，再折算成章节偏移。
+            guard let localIndex = PlaybackController.segmentIndex(in: batch, at: characterRange.location) else { return }
+            let segmentIndex = batch.segmentIndices[localIndex]
+            guard segmentIndex < chapter.segments.count else { return }
+            let segment = chapter.segments[segmentIndex]
+            let offsetInSegment = max(0, characterRange.location - batch.starts[localIndex])
+            let location = segment.charStart + offsetInSegment
+            let available = max(1, segment.charLength - offsetInSegment)
+            let length = min(max(1, characterRange.length), available)
             guard location >= 0, length > 0, location + length <= self.chapterUTF16Length else { return }
 
+            self.activeSegmentIndex = segment.index
+            self.segmentIndex = segment.index
             self.highlightRange = NSRange(location: location, length: length)
             self.currentSegmentRange = segment.range
-            self.segmentFraction = min(1.0, Double(characterRange.location + length) / Double(max(1, segment.charLength)))
+            self.segmentFraction = min(1.0, Double(offsetInSegment + length) / Double(max(1, segment.charLength)))
             self.updateComputedProgress()
         }
+    }
+
+    private static func segmentIndex(in batch: SpeechBatch, at location: Int) -> Int? {
+        guard !batch.starts.isEmpty else { return nil }
+        var result: Int?
+        for index in batch.starts.indices {
+            if batch.starts[index] <= location {
+                result = index
+            } else {
+                break
+            }
+        }
+        return result
     }
 
     private func handleChapterEnd() {

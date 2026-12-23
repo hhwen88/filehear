@@ -22,6 +22,8 @@ struct VoicePickerView: View {
             set: { value in
                 settings.speechLanguage = (value == Self.automaticTag) ? nil : value
                 settings.selectionHaptic()
+                // 换语言必须让播放器丢掉缓存的音色，否则会继续用上一语言的声音读完本章。
+                PlaybackController.shared.applySettingsChange()
             }
         )
     }
@@ -130,6 +132,16 @@ struct VoicePickerView: View {
                 }
             }
 
+            if VoiceCatalog.bestQuality(forLanguage: activeLanguageCode) < 2 {
+                Section {
+                    Text(L("voice.quality.hint"))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                } header: {
+                    Text(L("voice.quality.title"))
+                }
+            }
+
             Section {
                 Text(L("voice.gender.disclaimer"))
                     .font(.footnote)
@@ -141,6 +153,10 @@ struct VoicePickerView: View {
         }
         .navigationTitle(L("player.voice"))
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: settings.voiceIdentifier) { _, _ in
+            // 选中新音色后从当前句重来，保证「听到的」就是「选中的」。
+            PlaybackController.shared.applySettingsChange()
+        }
     }
 
     @ViewBuilder
@@ -184,6 +200,66 @@ struct VoicePickerView: View {
             .accessibilityLabel(L("voice.preview"))
         }
         .padding(.vertical, 2)
+    }
+}
+
+// MARK: - 中文口音（普通话 / 粤语）
+
+/// 中文朗读语言不该藏在音色列表里：播放面板和设置页各放一条，随手能切。
+/// 选「自动」时恢复按文档语言挑音色；选具体口音则整篇都用该语言朗读。
+struct ChineseDialectPicker: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlaybackController
+
+    private static let autoTag = "auto"
+
+    private var selection: Binding<String> {
+        Binding(
+            get: {
+                guard let code = settings.speechLanguage, code.hasPrefix("zh") || code.hasPrefix("yue") else {
+                    return Self.autoTag
+                }
+                return VoiceCatalog.normalizedLanguageCode(code)
+            },
+            set: { value in
+                settings.speechLanguage = (value == Self.autoTag) ? nil : value
+                settings.selectionHaptic()
+                player.applySettingsChange()
+            }
+        )
+    }
+
+    private var qualityHint: String? {
+        let code = (settings.speechLanguage?.hasPrefix("zh") == true) ? (settings.speechLanguage ?? "zh-CN") : "zh-CN"
+        return VoiceCatalog.bestQuality(forLanguage: code) < 2 ? L("voice.quality.hint") : nil
+    }
+
+    /// 粤语语音不是每个系统都预装。没装就别让用户选——否则选了也只能用普通话声音读粤语字，更糟。
+    private var cantoneseInstalled: Bool {
+        !VoiceCatalog.voices(forLanguage: "zh-HK").isEmpty
+    }
+
+    @ViewBuilder
+    var body: some View {
+        Picker(L("voice.dialect.title"), selection: selection) {
+            Text(L("voice.dialect.auto")).tag(Self.autoTag)
+            Text(L("voice.dialect.mandarin")).tag("zh-CN")
+            Text(L("voice.dialect.cantonese"))
+                .tag("zh-HK")
+                .disabled(!cantoneseInstalled)
+        }
+        .pickerStyle(.menu)
+
+        if let qualityHint = qualityHint {
+            Text(qualityHint)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        if !cantoneseInstalled {
+            Text("\(L("voice.missing.hint")) · \(L("voice.missing.footer"))")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
     }
 }
 
