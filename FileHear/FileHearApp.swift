@@ -28,11 +28,18 @@ struct FileHearApp: App {
                 .environmentObject(language)
                 .environmentObject(player)
                 .onOpenURL { url in
+                    // 从微信、邮件、文件 App 里「用 FileHear 打开」都走这里。
+                    // 只接受本地文件 URL；自定义 scheme 里没有可导入的内容，直接忽略。
+                    guard url.isFileURL else { return }
                     library.handleIncomingURL(url)
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .background {
+                    switch phase {
+                    case .background:
                         library.saveNow()
+                        AppLock.shared.lockIfNeeded()
+                    default:
+                        break
                     }
                 }
         }

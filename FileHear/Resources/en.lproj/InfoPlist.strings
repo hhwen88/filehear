@@ -1,3 +1,8 @@
-/* App 显示名（英文） */
+/* App 显示名（英文）+ 权限用途说明 */
 "CFBundleDisplayName" = "FileHear";
 "CFBundleName" = "FileHear";
+
+/* 拍照朗读 */
+"NSCameraUsageDescription" = "Scan a page, then recognize and read its text on this device. Photos are never uploaded or saved.";
+/* 应用锁 */
+"NSFaceIDUsageDescription" = "Unlock FileHear so that other people cannot browse your documents.";

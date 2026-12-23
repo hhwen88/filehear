@@ -1,0 +1,19 @@
+Bienvenue dans FileHear. Voici le document d’exemple fourni avec l’app. Il ne se connecte pas à internet et ne demande aucun compte. Tout ce que vous entendez est synthétisé par le moteur vocal de cet appareil. En mode avion, la lecture reste identique.
+
+Le point essentiel : tout le traitement se fait sur l’appareil. À l’import, une copie est placée dans l’app, le texte en est extrait puis découpé en phrases pour le moteur vocal. Aucune requête n’est envoyée à un serveur.
+
+Cinq formats sont pris en charge. PDF pour les rapports et les manuels, EPUB pour les livres numériques, DOCX pour Word, TXT et Markdown pour vos notes. Les PDF doivent contenir une couche texte.
+
+Les documents longs sont découpés en chapitres automatiquement. Le critère n’est pas le nombre de pages mais la quantité de texte, pour que chaque chapitre tienne dans une séance d’écoute confortable. Les titres d’origine sont conservés, sinon les chapitres sont numérotés.
+
+Pendant la lecture, la phrase en cours est surlignée en douceur et le mot prononcé est mis en évidence. Ces repères viennent des plages réellement signalées par le moteur vocal : ils restent donc alignés quand vous changez la vitesse.
+
+La barre du bas propose phrase précédente, lecture, phrase suivante et vitesse. La vitesse va de 0,6x à 2x et s’applique dès la phrase en cours. Touchez le titre pour ouvrir le panneau complet.
+
+Le panneau permet d’écouter et de choisir la voix. Le minuteur propose 15, 30, 45 ou 60 minutes, ou « arrêter à la fin du chapitre ». Vous pouvez aussi répéter une phrase ou enchaîner sur le chapitre suivant.
+
+La position est enregistrée automatiquement : en revenant, vous reprenez où vous étiez. La taille du texte et le contraste élevé se règlent dans l’affichage, et l’écran peut rester allumé pendant la lecture.
+
+Les Réglages contiennent un autotest hors ligne : voix installées, démarrage du moteur, traitement des documents et absence de code réseau.
+
+Une fois cet exemple terminé, supprimez-le et importez votre premier vrai document. Bonne écoute.

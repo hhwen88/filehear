@@ -1,0 +1,8 @@
+/* Nombre visible de la app (español) + motivos de los permisos */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* Cámara (escanear una página y reconocer el texto) */
+"NSCameraUsageDescription" = "La página se reconoce y se lee en este dispositivo. Las fotos no se envían ni se guardan.";
+/* Face ID (bloqueo de la app) */
+"NSFaceIDUsageDescription" = "Se usa para desbloquear FileHear y evitar que otras personas vean tus documentos.";

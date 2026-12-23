@@ -1,0 +1,19 @@
+Boas-vindas ao FileHear. Este é o documento de exemplo incluído no app. Ele não se conecta à internet e não pede login. Tudo o que você ouve é sintetizado pelo motor de voz deste aparelho. No modo avião, a leitura continua igual.
+
+O ponto principal: todo o processamento acontece no aparelho. Ao importar, uma cópia é colocada dentro do app, o texto é extraído e dividido em frases para o motor de voz. Nenhuma requisição é enviada a um servidor.
+
+São cinco formatos. PDF para relatórios e manuais, EPUB para livros digitais, DOCX para arquivos do Word, e TXT e Markdown para suas anotações. PDFs precisam ter camada de texto.
+
+Documentos longos são divididos em capítulos automaticamente. O critério não é o número de páginas, mas a quantidade de texto, para que cada capítulo caiba numa sessão confortável. Títulos originais são mantidos; se não houver, os capítulos são numerados.
+
+Durante a leitura, a frase falada ganha um fundo suave e a palavra exata é destacada. As marcações vêm dos intervalos informados pelo motor de voz, então continuam alinhadas quando você muda a velocidade.
+
+A barra inferior tem frase anterior, reproduzir, próxima frase e velocidade. A velocidade vai de 0,6x a 2x e vale a partir da frase atual. Toque no título para abrir o painel completo.
+
+No painel você ouve e escolhe a voz. O temporizador oferece 15, 30, 45 ou 60 minutos, ou "parar no fim do capítulo". Também é possível repetir uma frase e seguir para o próximo capítulo.
+
+O progresso é salvo sozinho: ao voltar, você continua de onde parou. Tamanho do texto e alto contraste ficam na exibição, e a tela pode permanecer ligada durante a leitura.
+
+Em Ajustes há um autoteste offline: vozes instaladas, motor iniciando, processamento funcionando e ausência de código de rede.
+
+Quando terminar este exemplo, apague-o e importe seu primeiro documento de verdade. Boa escuta.

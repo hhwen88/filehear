@@ -1,3 +1,8 @@
-/* App 显示名（简体中文） */
+/* App 显示名（简体中文）+ 权限用途说明 */
 "CFBundleDisplayName" = "离线听文档";
 "CFBundleName" = "离线听文档";
+
+/* 拍照朗读 */
+"NSCameraUsageDescription" = "拍照后在本机识别文字并朗读，照片不会上传，也不会保存到相册。";
+/* 应用锁 */
+"NSFaceIDUsageDescription" = "用于解锁 FileHear，避免他人拿起手机就能翻看你的文档。";

@@ -25,7 +25,12 @@ STRING_KEY_RE = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s
 CALL_KEY_RE = re.compile(r'\bL\(\s*"((?:[^"\\]|\\.)+)"')
 SPECIFIER_RE = re.compile(r'%(?:\d+\$)?[-+ #0]*[\d.]*(?:hh|h|ll|l|q|L|z|t|j)?[@dDiuUxXoOfFeEgGcsSp]')
 
-ALLOWED_INFO_PLIST_KEYS = {"CFBundleDisplayName", "CFBundleName"}
+ALLOWED_INFO_PLIST_KEYS = {
+    "CFBundleDisplayName",
+    "CFBundleName",
+    "NSCameraUsageDescription",
+    "NSFaceIDUsageDescription",
+}
 
 
 def parse_strings(path: Path):

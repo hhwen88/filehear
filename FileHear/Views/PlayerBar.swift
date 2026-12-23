@@ -39,17 +39,15 @@ struct PlayerBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.primary.opacity(0.10))
-                    Capsule()
-                        .fill(AppTheme.accentGradient)
-                        .frame(width: max(2, geometry.size.width * progress))
+        VStack(spacing: 8) {
+            SeekBar(
+                progress: progress,
+                isEnabled: loaded,
+                onSeek: { value in
+                    guard loaded else { return }
+                    player.seek(toChapterFraction: value)
                 }
-            }
-            .frame(height: 3.5)
+            )
             .padding(.horizontal, 16)
 
             HStack(spacing: 10) {

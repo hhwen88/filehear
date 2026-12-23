@@ -37,6 +37,10 @@ final class AppSettings: ObservableObject {
     private enum Key {
         static let speed = "fh.speed"
         static let voiceIdentifier = "fh.voice"
+        static let speechLanguage = "fh.speechLanguage"
+        static let pronunciationFix = "fh.pronunciationFix"
+        static let autoPlayNext = "fh.autoPlayNext"
+        static let biometricLock = "fh.biometricLock"
         static let autoAdvanceChapter = "fh.autoAdvanceChapter"
         static let loopCurrentSegment = "fh.loopCurrentSegment"
         static let textSize = "fh.textSize"
@@ -69,6 +73,36 @@ final class AppSettings: ObservableObject {
     /// 一章读完后自动接下一章。
     @Published var autoAdvanceChapter: Bool {
         didSet { store.set(autoAdvanceChapter, forKey: Key.autoAdvanceChapter) }
+    }
+
+    /// 手动指定的朗读语言（BCP-47，如 "zh-HK"）。nil 表示按正文脚本自动判断。
+    @Published var speechLanguage: String? {
+        didSet {
+            if let value = speechLanguage {
+                store.set(value, forKey: Key.speechLanguage)
+            } else {
+                store.removeObject(forKey: Key.speechLanguage)
+            }
+            notifyPlayback()
+        }
+    }
+
+    /// 读音纠正（同音替换）。默认开启，可在设置里整体关掉。
+    @Published var pronunciationFixEnabled: Bool {
+        didSet {
+            store.set(pronunciationFixEnabled, forKey: Key.pronunciationFix)
+            notifyPlayback()
+        }
+    }
+
+    /// 一篇读完自动接着读书库里的下一篇。
+    @Published var autoPlayNextDocument: Bool {
+        didSet { store.set(autoPlayNextDocument, forKey: Key.autoPlayNext) }
+    }
+
+    /// 启动 / 回前台时要求 Face ID 或指纹解锁。
+    @Published var biometricLockEnabled: Bool {
+        didSet { store.set(biometricLockEnabled, forKey: Key.biometricLock) }
     }
 
     /// 单段复读（语言学习场景）。
@@ -131,6 +165,22 @@ final class AppSettings: ObservableObject {
             loopCurrentSegment = store.bool(forKey: Key.loopCurrentSegment)
         }
 
+        speechLanguage = store.string(forKey: Key.speechLanguage)
+
+        if store.object(forKey: Key.pronunciationFix) == nil {
+            pronunciationFixEnabled = true
+        } else {
+            pronunciationFixEnabled = store.bool(forKey: Key.pronunciationFix)
+        }
+
+        if store.object(forKey: Key.autoPlayNext) == nil {
+            autoPlayNextDocument = true
+        } else {
+            autoPlayNextDocument = store.bool(forKey: Key.autoPlayNext)
+        }
+
+        biometricLockEnabled = store.bool(forKey: Key.biometricLock)
+
         textSize = TextSizeLevel(rawValue: store.string(forKey: Key.textSize) ?? "") ?? .standard
 
         highContrast = store.bool(forKey: Key.highContrast)
@@ -170,5 +220,17 @@ final class AppSettings: ObservableObject {
     /// 语速的展示文案，如 "1.2×"。
     var speedLabel: String {
         String(format: "%.1f×", speed)
+    }
+
+    /// 音色 / 语言 / 读音词典变化后，让正在朗读的播放器重启当前句。
+    /// 用异步派发，避免在属性观察器里同步触碰单例造成重入。
+    func notifyPlayback() {
+        DispatchQueue.main.async {
+            PlaybackController.shared.applySettingsChange(restartImmediately: true)
+        }
+    }
+
+    func refreshPlaybackIfNeeded() {
+        notifyPlayback()
     }
 }

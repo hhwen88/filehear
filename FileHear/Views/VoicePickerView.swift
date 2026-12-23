@@ -3,22 +3,60 @@ import SwiftUI
 
 // MARK: - 音色选择
 
+/// 音色页的两层结构：
+/// 1. 顶部先选**朗读语言**（下拉框），决定「自动」音色怎么挑、试听用哪种语言；
+/// 2. 下面按语言分组列出设备上真实装了的音色，男声排前面，未安装的语言给出下载指引。
+///
+/// 性别只能按系统音色名推断（AVFoundation 没有性别字段），所以标签后面始终配「试听」，
+/// 并且页面底部明确写出「标注仅供参考」，不假装准确。
 struct VoicePickerView: View {
     @EnvironmentObject private var settings: AppSettings
     @StateObject private var previewer = VoicePreviewer()
 
-    private var chineseVoices: [FHVoice] { VoiceCatalog.voices(isChinese: true) }
-    private var englishVoices: [FHVoice] { VoiceCatalog.voices(isChinese: false) }
+    /// 「自动」在下拉框里的占位值。
+    private static let automaticTag = "auto"
+
+    private var languageSelection: Binding<String> {
+        Binding(
+            get: { settings.speechLanguage ?? Self.automaticTag },
+            set: { value in
+                settings.speechLanguage = (value == Self.automaticTag) ? nil : value
+                settings.selectionHaptic()
+            }
+        )
+    }
+
+    private var activeLanguageCode: String {
+        settings.speechLanguage
+            ?? VoiceCatalog.detectedLanguage(for: VoiceCatalog.previewText(forLanguage: LanguageManager.shared.contentLanguageCode))
+    }
 
     private var previewText: String {
-        LanguageManager.shared.isChinese
-            ? L("voice.preview.zh")
-            : L("voice.preview.en")
+        VoiceCatalog.previewText(forLanguage: activeLanguageCode)
+    }
+
+    private var installedGroups: [(option: FHLanguageOption, voices: [FHVoice])] {
+        FHLanguageOption.all.compactMap { option in
+            let voices = VoiceCatalog.voices(forLanguage: option.code)
+            return voices.isEmpty ? nil : (option, voices)
+        }
+    }
+
+    private var missingLanguages: [FHLanguageOption] {
+        FHLanguageOption.all.filter { VoiceCatalog.voices(forLanguage: $0.code).isEmpty }
     }
 
     var body: some View {
         List {
             Section {
+                Picker(L("voice.language"), selection: languageSelection) {
+                    Text(L("voice.language.auto")).tag(Self.automaticTag)
+                    ForEach(FHLanguageOption.all) { option in
+                        Text("\(option.flag) \(option.title)").tag(option.code)
+                    }
+                }
+                .pickerStyle(.menu)
+
                 voiceRow(
                     title: L("voice.automatic"),
                     subtitle: L("voice.automatic.detail"),
@@ -27,39 +65,75 @@ struct VoicePickerView: View {
                 ) {
                     settings.voiceIdentifier = nil
                 }
+            } header: {
+                Text(L("voice.section.language"))
+            } footer: {
+                Text(L("voice.language.footer"))
             }
 
-            if !chineseVoices.isEmpty {
-                Section(L("voice.section.chinese")) {
-                    ForEach(chineseVoices) { voice in
+            ForEach(installedGroups, id: \.option.id) { group in
+                Section {
+                    ForEach(group.voices) { voice in
                         voiceRow(
                             title: voice.name,
-                            subtitle: subtitle(for: voice),
+                            subtitle: voice.subtitle,
                             selected: settings.voiceIdentifier == voice.id,
                             previewIdentifier: voice.id
                         ) {
                             settings.voiceIdentifier = voice.id
                         }
                     }
+                } header: {
+                    Text("\(group.option.flag) \(group.option.title)")
                 }
             }
 
-            if !englishVoices.isEmpty {
-                Section(L("voice.section.english")) {
-                    ForEach(englishVoices) { voice in
+            if !missingLanguages.isEmpty {
+                Section {
+                    ForEach(missingLanguages) { option in
+                        HStack(spacing: 10) {
+                            Text(option.flag)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title)
+                                    .foregroundColor(.secondary)
+                                Text(L("voice.missing.hint"))
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text(L("voice.section.missing"))
+                } footer: {
+                    Text(L("voice.missing.footer"))
+                }
+            }
+
+            if !VoiceCatalog.otherVoices().isEmpty {
+                Section {
+                    ForEach(VoiceCatalog.otherVoices()) { voice in
                         voiceRow(
                             title: voice.name,
-                            subtitle: subtitle(for: voice),
+                            subtitle: voice.subtitle,
                             selected: settings.voiceIdentifier == voice.id,
                             previewIdentifier: voice.id
                         ) {
                             settings.voiceIdentifier = voice.id
                         }
                     }
+                } header: {
+                    Text(L("voice.section.others"))
+                } footer: {
+                    Text(L("voice.section.others.footer"))
                 }
             }
 
             Section {
+                Text(L("voice.gender.disclaimer"))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
                 Text(L("voice.footer"))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -67,13 +141,6 @@ struct VoicePickerView: View {
         }
         .navigationTitle(L("player.voice"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func subtitle(for voice: FHVoice) -> String {
-        if let quality = voice.qualityLabel {
-            return "\(voice.languageLabel) · \(quality)"
-        }
-        return voice.languageLabel
     }
 
     @ViewBuilder
@@ -138,8 +205,10 @@ final class VoicePreviewer: NSObject, ObservableObject, AVSpeechSynthesizerDeleg
         synthesizer.stopSpeaking(at: .immediate)
         AudioSessionManager.activate()
         let utterance = AVSpeechUtterance(string: text)
-        if let identifier = voiceIdentifier {
-            utterance.voice = AVSpeechSynthesisVoice(identifier: identifier)
+        if let identifier = voiceIdentifier, let voice = AVSpeechSynthesisVoice(identifier: identifier) {
+            utterance.voice = voice
+        } else {
+            utterance.voice = VoiceCatalog.automaticVoice(for: text, preferredLanguage: AppSettings.shared.speechLanguage)
         }
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
         synthesizer.speak(utterance)

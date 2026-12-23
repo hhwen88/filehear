@@ -55,9 +55,15 @@ struct PlayerSheet: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                         if loaded {
-                            ProgressView(value: min(max(player.chapterProgress, 0), 1))
-                                .tint(AppTheme.accent)
-                                .padding(.top, 2)
+                            SeekBar(
+                                progress: player.chapterProgress,
+                                isEnabled: true,
+                                showsTime: true,
+                                elapsed: player.elapsedInChapter,
+                                total: player.chapterDuration,
+                                onSeek: { player.seek(toChapterFraction: $0) }
+                            )
+                            .padding(.top, 4)
                         }
                     }
                     .padding(.vertical, 4)
@@ -185,6 +191,7 @@ struct PlayerSheet: View {
                 Section(L("player.behaviour")) {
                     Toggle(L("player.loop"), isOn: $settings.loopCurrentSegment)
                     Toggle(L("player.autoAdvance"), isOn: $settings.autoAdvanceChapter)
+                    Toggle(L("player.autoNextDocument"), isOn: $settings.autoPlayNextDocument)
                 }
 
                 if let document = document {

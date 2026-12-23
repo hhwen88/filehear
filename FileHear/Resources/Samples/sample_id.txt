@@ -1,0 +1,19 @@
+Selamat datang di FileHear. Ini dokumen contoh bawaan aplikasi. Tidak terhubung ke internet dan tidak meminta Anda masuk. Semua yang Anda dengar disintesis oleh mesin suara perangkat ini. Dengan mode pesawat, pembacaan tetap sama.
+
+Yang utama: seluruh pemrosesan terjadi di perangkat. Saat mengimpor, salinan disimpan di dalam aplikasi, teks diambil lalu dipecah menjadi kalimat untuk mesin suara. Tidak ada permintaan yang dikirim ke server.
+
+Ada lima format. PDF untuk laporan dan panduan, EPUB untuk buku digital, DOCX untuk berkas Word, serta TXT dan Markdown untuk catatan Anda. PDF harus punya lapisan teks.
+
+Dokumen panjang otomatis dibagi menjadi bab. Patokannya bukan jumlah halaman melainkan banyaknya teks, sehingga tiap bab nyaman didengarkan. Judul asli dipertahankan; jika tidak ada, bab diberi nomor.
+
+Saat dibaca, kalimat yang sedang diucapkan diberi latar lembut dan kata yang tepat disorot. Penanda berasal dari rentang yang dilaporkan mesin suara, jadi tetap sejajar ketika kecepatan diubah.
+
+Bilah bawah berisi kalimat sebelumnya, putar, kalimat berikutnya, dan kecepatan. Kecepatan 0,6x sampai 2x dan berlaku mulai kalimat ini. Ketuk judul untuk membuka panel lengkap.
+
+Di panel Anda bisa mendengarkan lalu memilih suara. Pengatur waktu menyediakan 15, 30, 45, atau 60 menit, atau "berhenti di akhir bab". Ada juga ulangi kalimat dan lanjut otomatis ke bab berikutnya.
+
+Posisi baca tersimpan sendiri, jadi saat kembali Anda melanjutkan dari tempat terakhir. Ukuran teks dan kontras tinggi ada di tampilan, dan layar bisa tetap menyala saat membaca.
+
+Di Pengaturan ada uji mandiri offline: suara terpasang, mesin suara menyala, pemrosesan dokumen berjalan, dan tidak ada kode jaringan.
+
+Setelah contoh ini selesai, hapus dan impor dokumen Anda sendiri. Selamat mendengarkan.

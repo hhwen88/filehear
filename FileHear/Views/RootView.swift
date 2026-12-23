@@ -8,6 +8,7 @@ struct RootView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var player: PlaybackController
     @EnvironmentObject private var language: LanguageManager
+    @StateObject private var lock = AppLock.shared
 
     @State private var showOnboarding = false
     @State private var didConfigure = false
@@ -25,6 +26,15 @@ struct RootView: View {
                 }
         }
         .tint(AppTheme.accent)
+        .environmentObject(lock)
+        .overlay {
+            if lock.isLocked {
+                LockScreenView()
+                    .environmentObject(lock)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.18), value: lock.isLocked)
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView()
                 .environmentObject(settings)
@@ -34,6 +44,14 @@ struct RootView: View {
             if !settings.hasCompletedOnboarding {
                 showOnboarding = true
             }
+            lock.lockIfNeeded()
+            if lock.isLocked {
+                Task { await lock.unlock() }
+            }
+        }
+        .onChange(of: settings.biometricLockEnabled) { _, enabled in
+            if !enabled { return }
+            lock.lockIfNeeded()
         }
         .onChange(of: settings.keepScreenAwake) { _, _ in applyIdleTimer() }
         .onChange(of: player.isPlaying) { _, _ in applyIdleTimer() }

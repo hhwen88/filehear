@@ -164,7 +164,7 @@ final class OfflineAudit: ObservableObject {
 
     /// 用内置示例文本跑一遍「解码 → 段落重排 → 句级切分 → 偏移」。
     private func verifyPipeline() -> (segments: Int, characters: Int) {
-        let name = LanguageManager.shared.isChinese ? "sample_zh" : "sample_en"
+        let name = LanguageManager.shared.sampleResourceName
         guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let data = try? Data(contentsOf: url),
               let text = TextDecoding.decode(data),

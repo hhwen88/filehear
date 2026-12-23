@@ -284,6 +284,16 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         return chapter.segment(containingCharacter: characterIndex)?.index
     }
 
+    /// 拖动 / 点按进度条定位：把章节内的比例折算成目标句，从该句开头继续。
+    /// 暂停状态拖动只挪位置不自动出声，符合播放器直觉。
+    func seek(toChapterFraction fraction: Double) {
+        guard let chapter = chapter, !chapter.segments.isEmpty else { return }
+        let clamped = max(0, min(1, fraction))
+        let raw = Int((Double(chapter.segments.count) * clamped).rounded(.down))
+        let target = max(0, min(chapter.segments.count - 1, raw))
+        jump(toSegment: target, autoplay: isPlaying)
+    }
+
     // MARK: 设置联动
 
     /// 语速 / 音色变化后，从当前句重新开始，保证听到的就是当前设置。
@@ -346,7 +356,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     }
 
     private func makeUtterance(for segment: FHSegment) -> AVSpeechUtterance {
-        let utterance = AVSpeechUtterance(string: segment.text)
+        // 送进合成器的是「纠正后」的等长文本：字数不变，所以逐词高亮的偏移仍然对得上；
+        // 屏幕上显示的始终是原文。
+        let spoken = PronunciationLexicon.shared.spokenText(for: segment.text)
+        let utterance = AVSpeechUtterance(string: spoken)
         utterance.voice = resolvedVoice()
         utterance.rate = utteranceRate(for: settings.speed)
         utterance.pitchMultiplier = 1.0
@@ -363,7 +376,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
             cachedVoice = manual
             return manual
         }
-        let auto = VoiceCatalog.automaticVoice(for: chapterText)
+        let auto = VoiceCatalog.automaticVoice(for: chapterText, preferredLanguage: settings.speechLanguage)
         cachedVoice = auto
         return auto
     }
@@ -457,6 +470,11 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         }
 
         guard settings.autoAdvanceChapter, let document = document, chapterIndex + 1 < document.chapters.count else {
+            // 本章已是末尾：只有「继续下一章」和「读完自动下一篇」都开着，才接着读下一篇。
+            if settings.autoAdvanceChapter, settings.autoPlayNextDocument,
+               let id = documentID, playNextDocument(after: id) {
+                return
+            }
             isPlaying = false
             stopTicker()
             updateNowPlaying()
@@ -471,6 +489,28 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         updateNowPlaying()
         persistProgress()
         DispatchQueue.main.async { [weak self] in self?.pump() }
+    }
+
+    /// 读完一篇后自动接着读书库里的下一篇。
+    ///
+    /// LibraryStore 是 `@MainActor`，而这里处在合成器回调里，不能同步读它的状态；
+    /// 因此先把「要不要接下一篇」判掉（返回 true 表示已接管），真正的装载切到主线程做。
+    @discardableResult
+    private func playNextDocument(after id: String) -> Bool {
+        guard settings.autoPlayNextDocument else { return false }
+        Task { @MainActor in
+            let store = LibraryStore.shared
+            guard let summary = store.nextDocument(after: id),
+                  let next = store.document(id: summary.id) else {
+                self.isPlaying = false
+                self.stopTicker()
+                self.updateNowPlaying()
+                return
+            }
+            self.load(document: next, chapterIndex: 0, segmentIndex: 0)
+            self.play()
+        }
+        return true
     }
 
     // MARK: 进度

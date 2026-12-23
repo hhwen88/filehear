@@ -1,0 +1,8 @@
+/* Nom affiché de l’app (français) + finalités des autorisations */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* Appareil photo (scanner une page et reconnaître le texte) */
+"NSCameraUsageDescription" = "La page est reconnue et lue sur cet appareil. Les photos ne sont ni envoyées ni enregistrées.";
+/* Face ID (verrouillage de l’app) */
+"NSFaceIDUsageDescription" = "Sert à déverrouiller FileHear pour que personne d’autre ne puisse consulter vos documents.";

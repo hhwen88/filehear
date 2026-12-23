@@ -1,0 +1,8 @@
+/* App 表示名（日本語）+ 権限の利用目的 */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* カメラ（ページ撮影 → 文字認識） */
+"NSCameraUsageDescription" = "撮影したページはこの端末で文字を認識して読み上げます。写真のアップロードや保存は行いません。";
+/* Face ID（アプリロック） */
+"NSFaceIDUsageDescription" = "FileHear のロックを解除するために使用します。他の人に文書を見られないようにします。";

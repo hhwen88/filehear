@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 // MARK: - 书库
 
+/// 书库页刻意不显示「书库」二字：顶部是分类胶囊 + 搜索，下面是文档列表与「继续听」。
 struct LibraryView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var settings: AppSettings
@@ -18,14 +19,39 @@ struct LibraryView: View {
     @State private var isDropTargeted = false
     @State private var path: [FHDocumentSummary] = []
 
+    @State private var filter: LibraryFilter = .all
+    @State private var showCamera = false
+    @State private var showScanReview = false
+    @State private var scannedText = ""
+    @State private var showNewCollection = false
+    @State private var newCollectionName = ""
+
+    enum LibraryFilter: Hashable {
+        case all
+        case uncategorized
+        case collection(String)
+    }
+
     /// 当前正在朗读的文档（返回书库后仍需给出播放控制）
     private var activeSummary: FHDocumentSummary? {
         guard let id = player.documentID else { return nil }
         return library.documents.first { $0.id == id }
     }
 
-    private var filtered: [FHDocumentSummary] {
-        library.search(searchText)
+    private var filteredDocs: [FHDocumentSummary] {
+        let base = library.search(searchText)
+        switch filter {
+        case .all:
+            return base
+        case .uncategorized:
+            return base.filter { $0.collectionID == nil }
+        case .collection(let id):
+            return base.filter { $0.collectionID == id }
+        }
+    }
+
+    private var showsFilterBar: Bool {
+        !library.documents.isEmpty
     }
 
     private var allowedTypes: [UTType] {
@@ -41,12 +67,18 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-                listContent
+                VStack(spacing: 0) {
+                    if showsFilterBar {
+                        filterBar
+                    }
+                    listContent
+                }
                 if library.isImporting {
                     importingOverlay
                 }
             }
-            .navigationTitle(L("library.title"))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: L("library.search"))
             .toolbar { toolbarContent }
             .safeAreaInset(edge: .top) { bannerArea }
@@ -61,6 +93,26 @@ struct LibraryView: View {
                 allowsMultipleSelection: true
             ) { result in
                 handleImport(result)
+            }
+            .sheet(isPresented: $showCamera) {
+                DocumentCameraView(
+                    onRecognized: { text in
+                        showCamera = false
+                        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                            library.banner = .failure(L("scan.error.noText"))
+                            return
+                        }
+                        scannedText = text
+                        showScanReview = true
+                    },
+                    onCancel: { showCamera = false }
+                )
+                .ignoresSafeArea()
+            }
+            .sheet(isPresented: $showScanReview) {
+                ScanReviewView(recognizedText: scannedText)
+                    .environmentObject(library)
+                    .environmentObject(settings)
             }
             .dropDestination(for: URL.self) { urls, _ in
                 handleDrop(urls)
@@ -92,6 +144,19 @@ struct LibraryView: View {
                         library.rename(id: target.id, to: renameText)
                     }
                     renaming = nil
+                }
+            }
+            .alert(
+                L("library.collection.new"),
+                isPresented: $showNewCollection
+            ) {
+                TextField(L("library.collection.placeholder"), text: $newCollectionName)
+                Button(L("common.cancel"), role: .cancel) { newCollectionName = "" }
+                Button(L("common.save")) {
+                    if let created = library.addCollection(name: newCollectionName) {
+                        filter = .collection(created.id)
+                    }
+                    newCollectionName = ""
                 }
             }
             .confirmationDialog(
@@ -138,15 +203,107 @@ struct LibraryView: View {
         }
     }
 
+    // MARK: 分类栏
+
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(title: L("library.filter.all"),
+                     count: library.documents.count,
+                     icon: "square.grid.2x2",
+                     selected: filter == .all) {
+                    filter = .all
+                }
+
+                chip(title: L("library.filter.uncategorized"),
+                     count: library.uncategorizedDocuments.count,
+                     icon: "tray",
+                     selected: filter == .uncategorized) {
+                    filter = .uncategorized
+                }
+
+                ForEach(library.collections) { collection in
+                    chip(title: collection.name,
+                         count: library.collectionCount(collection.id),
+                         icon: collection.symbol,
+                         selected: filter == .collection(collection.id)) {
+                        filter = .collection(collection.id)
+                    }
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            if filter == .collection(collection.id) { filter = .all }
+                            library.deleteCollection(id: collection.id)
+                        } label: {
+                            Label(L("library.collection.delete"), systemImage: "trash")
+                        }
+                    }
+                }
+
+                Button {
+                    settings.selectionHaptic()
+                    showNewCollection = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(AppTheme.accent)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Circle().strokeBorder(AppTheme.accent.opacity(0.35), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("library.collection.new"))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func chip(title: String,
+                      count: Int,
+                      icon: String,
+                      selected: Bool,
+                      action: @escaping () -> Void) -> some View {
+        Button {
+            settings.selectionHaptic()
+            withAnimation(.easeOut(duration: 0.15)) { action() }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.caption2)
+                Text(title)
+                    .font(.footnote.weight(.medium))
+                Text("\(count)")
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .opacity(0.7)
+            }
+            .foregroundColor(selected ? .white : .primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(
+                Capsule().fill(selected ? AppTheme.accent : Color.primary.opacity(0.06))
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: 内容
 
     private var listContent: some View {
         Group {
-            if filtered.isEmpty {
+            if filteredDocs.isEmpty && searchText.trimmingCharacters(in: .whitespaces).isEmpty && filter == .all {
                 emptyState
+            } else if filteredDocs.isEmpty {
+                EmptyStateView(
+                    systemImage: "magnifyingglass",
+                    title: L("library.search.empty.title"),
+                    message: L("library.search.empty.message")
+                )
             } else {
                 List {
-                    if searchText.isEmpty, let recent = library.lastOpened() {
+                    if searchText.isEmpty, filter == .all, let recent = library.lastOpened() {
                         Section {
                             NavigationLink(value: recent) {
                                 recentCard(recent)
@@ -155,48 +312,121 @@ struct LibraryView: View {
                             Text(L("library.continue"))
                         }
                     }
-                    Section {
-                        ForEach(filtered) { summary in
-                            NavigationLink(value: summary) {
-                                DocumentRowView(
-                                    summary: summary,
-                                    progress: library.progress(for: summary.id)
-                                )
+
+                    if filter == .all, !library.collections.isEmpty {
+                        groupedSections
+                    } else {
+                        Section {
+                            ForEach(filteredDocs) { summary in
+                                row(for: summary)
                             }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
-                                    pendingDelete = summary
-                                } label: {
-                                    Label(L("common.delete"), systemImage: "trash")
-                                }
-                                Button {
-                                    renameText = summary.title
-                                    renaming = summary
-                                } label: {
-                                    Label(L("common.rename"), systemImage: "pencil")
-                                }
-                                .tint(.blue)
-                            }
-                            .contextMenu {
-                                Button {
-                                    renameText = summary.title
-                                    renaming = summary
-                                } label: {
-                                    Label(L("common.rename"), systemImage: "pencil")
-                                }
-                                Button(role: .destructive) {
-                                    pendingDelete = summary
-                                } label: {
-                                    Label(L("common.delete"), systemImage: "trash")
-                                }
-                            }
+                        } header: {
+                            Text(L("library.section.all", filteredDocs.count))
                         }
-                    } header: {
-                        Text(L("library.section.all", library.documents.count))
                     }
                 }
                 .listStyle(.insetGrouped)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var groupedSections: some View {
+        let uncategorized = filteredDocs.filter { $0.collectionID == nil }
+        if !uncategorized.isEmpty {
+            Section {
+                ForEach(uncategorized) { summary in
+                    row(for: summary)
+                }
+            } header: {
+                Text(L("library.filter.uncategorized"))
+            }
+        }
+
+        ForEach(library.collections) { collection in
+            let docs = filteredDocs.filter { $0.collectionID == collection.id }
+            if !docs.isEmpty {
+                Section {
+                    ForEach(docs) { summary in
+                        row(for: summary)
+                    }
+                } header: {
+                    HStack(spacing: 6) {
+                        Image(systemName: collection.symbol)
+                        Text(collection.name)
+                        Spacer()
+                        Text("\(docs.count)")
+                            .monospacedDigit()
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(for summary: FHDocumentSummary) -> some View {
+        NavigationLink(value: summary) {
+            DocumentRowView(
+                summary: summary,
+                progress: library.progress(for: summary.id)
+            )
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) {
+                pendingDelete = summary
+            } label: {
+                Label(L("common.delete"), systemImage: "trash")
+            }
+            Button {
+                renameText = summary.title
+                renaming = summary
+            } label: {
+                Label(L("common.rename"), systemImage: "pencil")
+            }
+            .tint(.blue)
+        }
+        .contextMenu {
+            assignMenu(for: summary)
+            Button {
+                renameText = summary.title
+                renaming = summary
+            } label: {
+                Label(L("common.rename"), systemImage: "pencil")
+            }
+            Button(role: .destructive) {
+                pendingDelete = summary
+            } label: {
+                Label(L("common.delete"), systemImage: "trash")
+            }
+        }
+    }
+
+    private func assignMenu(for summary: FHDocumentSummary) -> some View {
+        Menu {
+            if library.collections.isEmpty {
+                Text(L("library.collection.empty"))
+            } else {
+                ForEach(library.collections) { collection in
+                    Button {
+                        library.assign(documentIDs: [summary.id], to: collection.id)
+                    } label: {
+                        Label(collection.name,
+                              systemImage: summary.collectionID == collection.id ? "checkmark" : collection.symbol)
+                    }
+                }
+                Divider()
+            }
+            Button {
+                library.assign(documentIDs: [summary.id], to: nil)
+            } label: {
+                Label(L("library.collection.remove"), systemImage: "tray")
+            }
+            Button {
+                showNewCollection = true
+            } label: {
+                Label(L("library.collection.new"), systemImage: "folder.badge.plus")
+            }
+        } label: {
+            Label(L("library.collection.assign"), systemImage: "folder")
         }
     }
 
@@ -212,6 +442,9 @@ struct LibraryView: View {
                     VStack(spacing: 12) {
                         BigActionButton(title: L("library.import"), systemImage: "doc.badge.plus") {
                             showImporter = true
+                        }
+                        BigActionButton(title: L("library.scan"), systemImage: "doc.viewfinder", filled: false) {
+                            showCamera = true
                         }
                         BigActionButton(title: L("library.sample"), systemImage: "text.book.closed", filled: false) {
                             Task { await library.importSampleIfNeeded() }
@@ -258,6 +491,15 @@ struct LibraryView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
+                settings.selectionHaptic()
+                showCamera = true
+            } label: {
+                Image(systemName: "doc.viewfinder")
+            }
+            .accessibilityLabel(L("library.scan"))
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
                 showImporter = true
             } label: {
                 Image(systemName: "plus")
@@ -270,6 +512,11 @@ struct LibraryView: View {
                     Task { await library.importSampleIfNeeded() }
                 } label: {
                     Label(L("library.sample"), systemImage: "text.book.closed")
+                }
+                Button {
+                    showNewCollection = true
+                } label: {
+                    Label(L("library.collection.new"), systemImage: "folder.badge.plus")
                 }
                 if !library.documents.isEmpty {
                     Divider()
@@ -409,9 +656,12 @@ struct NowPlayingMiniBar: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            ProgressView(value: min(max(player.chapterProgress, 0), 1))
-                .progressViewStyle(.linear)
-                .tint(AppTheme.accent)
+            SeekBar(
+                progress: player.chapterProgress,
+                isEnabled: true,
+                onSeek: { player.seek(toChapterFraction: $0) }
+            )
+            .padding(.horizontal, 12)
 
             HStack(spacing: 10) {
                 Button(action: onOpen) {

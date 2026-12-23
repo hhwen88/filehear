@@ -1,19 +1,68 @@
 import AVFoundation
 import Foundation
 
-// MARK: - 音色目录
+// MARK: - 音色性别
+
+/// AVFoundation *不* 提供音色性别字段，这里只能按 Apple 内置音色名做保守推断：
+/// 认识的才标注，认不出的一律 `.unknown`，界面上不显示任何标注。
+/// 因此列表里始终保留「试听」，让用户按耳朵选，而不是按标签猜。
+enum VoiceGender: String, Codable {
+    case female
+    case male
+    case unknown
+
+    var labelKey: String? {
+        switch self {
+        case .female: return "voice.gender.female"
+        case .male: return "voice.gender.male"
+        case .unknown: return nil
+        }
+    }
+}
+
+// MARK: - 朗读语言
+
+/// App 明确支持的朗读语言。系统语音库里没装的，会在选择页显示「未安装」并给出下载路径。
+struct FHLanguageOption: Identifiable, Hashable {
+    let code: String
+    let titleKey: String
+    let flag: String
+
+    var id: String { code }
+    var title: String { L(titleKey) }
+
+    /// 顺序即选择页顺序：中文（普通话 / 粤语）在最前，其余按用户量排序。
+    static let all: [FHLanguageOption] = [
+        FHLanguageOption(code: "zh-CN", titleKey: "lang.zhCN", flag: "🇨🇳"),
+        FHLanguageOption(code: "zh-HK", titleKey: "lang.yue", flag: "🇭🇰"),
+        FHLanguageOption(code: "en-US", titleKey: "lang.en", flag: "🇺🇸"),
+        FHLanguageOption(code: "ja-JP", titleKey: "lang.ja", flag: "🇯🇵"),
+        FHLanguageOption(code: "ko-KR", titleKey: "lang.ko", flag: "🇰🇷"),
+        FHLanguageOption(code: "hi-IN", titleKey: "lang.hi", flag: "🇮🇳"),
+        FHLanguageOption(code: "es-ES", titleKey: "lang.es", flag: "🇪🇸"),
+        FHLanguageOption(code: "fr-FR", titleKey: "lang.fr", flag: "🇫🇷"),
+        FHLanguageOption(code: "bn-IN", titleKey: "lang.bn", flag: "🇧🇩"),
+        FHLanguageOption(code: "pt-BR", titleKey: "lang.pt", flag: "🇧🇷"),
+        FHLanguageOption(code: "id-ID", titleKey: "lang.id", flag: "🇮🇩")
+    ]
+
+    static func option(forNormalized code: String) -> FHLanguageOption? {
+        all.first { $0.code.lowercased() == code.lowercased() }
+    }
+}
+
+// MARK: - 音色
 
 struct FHVoice: Identifiable, Hashable {
     let id: String
     let name: String
+    /// 系统原始语言码，如 "zh-CN"、"zh-HK"、"en-GB"。
     let language: String
     let quality: Int
+    let gender: VoiceGender
 
-    var isChinese: Bool { language.lowercased().hasPrefix("zh") }
-
-    var languageLabel: String {
-        VoiceCatalog.localizedLanguageName(language)
-    }
+    var normalizedLanguage: String { VoiceCatalog.normalizedLanguageCode(language) }
+    var languageLabel: String { VoiceCatalog.localizedLanguageName(language) }
 
     var qualityLabel: String? {
         switch quality {
@@ -22,40 +71,79 @@ struct FHVoice: Identifiable, Hashable {
         default: return nil
         }
     }
+
+    var genderLabel: String? {
+        guard let key = gender.labelKey else { return nil }
+        return L(key)
+    }
+
+    /// 副标题：语言 · 男声/女声 · 音质
+    var subtitle: String {
+        var parts: [String] = [languageLabel]
+        if let gender = genderLabel { parts.append(gender) }
+        if let quality = qualityLabel { parts.append(quality) }
+        return parts.joined(separator: " · ")
+    }
 }
 
-/// 系统端侧音色目录。
-///
-/// 这里列出的音色全部是设备本地已安装的神经网络音色（Tingting / Yu-shu / Samantha 等），
-/// 合成过程不产生任何网络请求。用户可在系统「设置 → 辅助功能 → 朗读内容」里
-/// 下载更多高清音色，下载后会立即出现在本列表。
+// MARK: - 目录
+
+/// 系统端侧音色目录：只列设备上**已安装**的音色，全部在本地合成，不产生任何网络请求。
 enum VoiceCatalog {
 
-    static func allVoices() -> [FHVoice] {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-            .filter { voice in
-                let language = voice.language.lowercased()
-                return language.hasPrefix("zh") || language.hasPrefix("en")
-            }
-            .map { voice in
-                FHVoice(
-                    id: voice.identifier,
-                    name: voice.name,
-                    language: voice.language,
-                    quality: voice.quality.rawValue
-                )
-            }
+    /// 把系统语言码归一化到 App 支持的语言分组。
+    static func normalizedLanguageCode(_ raw: String) -> String {
+        let code = raw.lowercased()
+        if code.hasPrefix("yue") || code.hasPrefix("zh-hk") || code.hasPrefix("zh-mo") { return "zh-HK" }
+        if code.hasPrefix("zh") { return "zh-CN" }
+        if code.hasPrefix("en") { return "en-US" }
+        if code.hasPrefix("ja") { return "ja-JP" }
+        if code.hasPrefix("ko") { return "ko-KR" }
+        if code.hasPrefix("hi") { return "hi-IN" }
+        if code.hasPrefix("es") { return "es-ES" }
+        if code.hasPrefix("fr") { return "fr-FR" }
+        if code.hasPrefix("bn") { return "bn-IN" }
+        if code.hasPrefix("pt") { return "pt-BR" }
+        if code.hasPrefix("id") || code.hasPrefix("in-") { return "id-ID" }
+        return raw
+    }
 
-        return voices.sorted { left, right in
-            if left.isChinese != right.isChinese { return left.isChinese }
-            if left.quality != right.quality { return left.quality > right.quality }
-            if left.language != right.language { return left.language < right.language }
-            return left.name < right.name
+    static func allVoices() -> [FHVoice] {
+        AVSpeechSynthesisVoice.speechVoices().map { voice in
+            FHVoice(
+                id: voice.identifier,
+                name: voice.name,
+                language: voice.language,
+                quality: voice.quality.rawValue,
+                gender: inferredGender(voice.name)
+            )
         }
     }
 
-    static func voices(isChinese: Bool) -> [FHVoice] {
-        allVoices().filter { $0.isChinese == isChinese }
+    /// 指定语言分组下的音色：男声在前、音质高的在前、再按名字。
+    static func voices(forLanguage code: String) -> [FHVoice] {
+        let target = normalizedLanguageCode(code)
+        return allVoices()
+            .filter { $0.normalizedLanguage == target }
+            .sorted { left, right in
+                if left.gender != right.gender {
+                    if left.gender == .male { return true }
+                    if right.gender == .male { return false }
+                }
+                if left.quality != right.quality { return left.quality > right.quality }
+                return left.name.localizedStandardCompare(right.name) == .orderedAscending
+            }
+    }
+
+    /// 支持语言之外、设备上还装了的其它音色（德语、意大利语等），单独成组，不强推。
+    static func otherVoices() -> [FHVoice] {
+        let supported = Set(FHLanguageOption.all.map { $0.code.lowercased() })
+        return allVoices()
+            .filter { !supported.contains($0.normalizedLanguage.lowercased()) }
+            .sorted { left, right in
+                if left.language != right.language { return left.language < right.language }
+                return left.name < right.name
+            }
     }
 
     static func voice(for identifier: String?) -> AVSpeechSynthesisVoice? {
@@ -63,49 +151,146 @@ enum VoiceCatalog {
         return AVSpeechSynthesisVoice(identifier: identifier)
     }
 
-    /// 未手动选音色时，按当前章节文本的中文占比自动挑一个最合适的本地音色。
-    static func automaticVoice(for text: String) -> AVSpeechSynthesisVoice? {
-        let chinese = SpeechEstimator.cjkRatio(text) >= 0.25
-        if chinese {
-            return bestVoice(languagePrefixes: ["zh-cn", "zh-hans", "zh"]) 
-        }
-        return bestVoice(languagePrefixes: ["en-us", "en-gb", "en"])
+    static func voice(with identifier: String?) -> FHVoice? {
+        guard let identifier = identifier, !identifier.isEmpty else { return nil }
+        return allVoices().first { $0.id == identifier }
     }
 
-    private static func bestVoice(languagePrefixes: [String]) -> AVSpeechSynthesisVoice? {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        for prefix in languagePrefixes {
-            let matched = voices.filter { $0.language.lowercased().hasPrefix(prefix) }
-            if let best = matched.max(by: { qualityRank($0) < qualityRank($1) }) {
-                return best
+    // MARK: 自动选音色
+
+    /// 按「用户指定语言 → 文本脚本探测 → 兜底中文/英文」的顺序挑一个本地音色。
+    static func automaticVoice(for text: String, preferredLanguage: String? = nil) -> AVSpeechSynthesisVoice? {
+        if let preferred = preferredLanguage, !preferred.isEmpty,
+           let match = bestInstalledVoice(forLanguage: preferred) {
+            return match
+        }
+        let detected = detectedLanguage(for: text)
+        if let match = bestInstalledVoice(forLanguage: detected) {
+            return match
+        }
+        return bestInstalledVoice(forLanguage: "zh-CN") ?? bestInstalledVoice(forLanguage: "en-US")
+    }
+
+    static func automaticVoiceName(forText text: String, preferredLanguage: String?) -> String {
+        automaticVoice(for: text, preferredLanguage: preferredLanguage)?.name ?? L("voice.automatic")
+    }
+
+    static func bestInstalledVoice(forLanguage code: String) -> AVSpeechSynthesisVoice? {
+        let target = normalizedLanguageCode(code)
+        let matched = AVSpeechSynthesisVoice.speechVoices().filter {
+            normalizedLanguageCode($0.language) == target
+        }
+        guard !matched.isEmpty else { return nil }
+        // 音质优先；同音质优先该语言的「主」区域（en-US 而非 en-AU）。
+        return matched.max { left, right in
+            let leftScore = score(voice: left, target: target)
+            let rightScore = score(voice: right, target: target)
+            return leftScore < rightScore
+        }
+    }
+
+    private static func score(voice: AVSpeechSynthesisVoice, target: String) -> Int {
+        var value = voice.quality.rawValue * 100
+        if voice.language.lowercased() == target.lowercased() { value += 20 }
+        return value
+    }
+
+    /// 粗略的语言探测：脚本优先（假名 / 谚文 / 天城文 / 孟加拉文 / 汉字），否则英文。
+    /// 不联网、不引入 NLP 框架，纯 Unicode 区间计数，够用来挑音色。
+    static func detectedLanguage(for text: String) -> String {
+        var kana = 0
+        var hangul = 0
+        var devanagari = 0
+        var bengali = 0
+        var han = 0
+        var latin = 0
+
+        for scalar in text.unicodeScalars.prefix(600) {
+            let value = scalar.value
+            switch value {
+            case 0x3040...0x30FF: kana += 1
+            case 0xAC00...0xD7AF, 0x1100...0x11FF: hangul += 1
+            case 0x0900...0x097F: devanagari += 1
+            case 0x0980...0x09FF: bengali += 1
+            case 0x4E00...0x9FFF, 0x3400...0x4DBF: han += 1
+            case 0x41...0x5A, 0x61...0x7A: latin += 1
+            default: break
             }
         }
-        return nil
+
+        if kana > 0 { return "ja-JP" }
+        if hangul > 0 { return "ko-KR" }
+        if bengali > 0 { return "bn-IN" }
+        if devanagari > 0 { return "hi-IN" }
+        if han > 0 { return "zh-CN" }
+        if latin > 0 { return "en-US" }
+        return "en-US"
     }
 
-    private static func qualityRank(_ voice: AVSpeechSynthesisVoice) -> Int {
-        // 中文音色优先 zh-CN，其次按系统标注的音质等级。
-        var rank = voice.quality.rawValue * 10
-        if voice.language.lowercased().hasPrefix("zh-cn") { rank += 3 }
-        if voice.language.lowercased().hasPrefix("en-us") { rank += 2 }
-        return rank
+    // MARK: 展示
+
+    /// 试听句子：用**被选中音色的语言**来读，否则日语人声读中文只会得到一串怪音节。
+    /// 这些是示例内容，不进本地化表。
+    static func previewText(forLanguage code: String) -> String {
+        switch normalizedLanguageCode(code) {
+        case "zh-CN": return "这是离线朗读的试听片段，全部声音都在本机合成。"
+        case "zh-HK": return "呢段係離線朗讀嘅試聽片段，把聲全部喺部機度合成。"
+        case "ja-JP": return "これはオフライン試聴です。音声はすべてこの端末で合成されます。"
+        case "ko-KR": return "이것은 오프라인 미리듣기입니다. 음성은 모두 이 기기에서 합성됩니다."
+        case "hi-IN": return "यह ऑफ़लाइन पूर्वावलोकन है। आवाज़ पूरी तरह इसी डिवाइस पर बनती है।"
+        case "es-ES": return "Esta es una vista previa sin conexión. La voz se genera en este dispositivo."
+        case "fr-FR": return "Ceci est un aperçu hors ligne. La voix est synthétisée sur cet appareil."
+        case "bn-IN": return "এটি একটি অফলাইন প্রিভিউ। কণ্ঠস্বর এই ডিভাইসেই তৈরি হয়।"
+        case "pt-BR": return "Esta é uma prévia offline. A voz é sintetizada neste aparelho."
+        case "id-ID": return "Ini pratinjau offline. Suara dibuat sepenuhnya di perangkat ini."
+        default: return "This is an offline preview. The voice is synthesized on this device."
+        }
     }
 
     static func localizedLanguageName(_ code: String) -> String {
-        let lowered = code.lowercased()
-        if lowered.hasPrefix("zh-cn") || lowered.hasPrefix("zh-hans") { return L("voice.language.zhCN") }
-        if lowered.hasPrefix("zh-tw") || lowered.hasPrefix("zh-hant") { return L("voice.language.zhTW") }
-        if lowered.hasPrefix("zh-hk") { return L("voice.language.zhHK") }
-        if lowered.hasPrefix("en-us") { return L("voice.language.enUS") }
-        if lowered.hasPrefix("en-gb") { return L("voice.language.enGB") }
-        if lowered.hasPrefix("en-au") { return L("voice.language.enAU") }
-        if lowered.hasPrefix("en") { return L("voice.language.en") }
-        if lowered.hasPrefix("zh") { return L("voice.language.zh") }
+        if let option = FHLanguageOption.option(forNormalized: normalizedLanguageCode(code)) {
+            return option.title
+        }
+        let locale = Locale(identifier: LanguageManager.shared.effectiveLocalizationName)
+        if let name = locale.localizedString(forIdentifier: code) {
+            return name
+        }
         return code
     }
 
-    /// 默认音色的展示名（未手动选择时用）。
+    // MARK: 性别推断
+
+    private static let femaleNames: Set<String> = [
+        "samantha", "karen", "moira", "tessa", "serena", "allison", "ava", "susan",
+        "zoe", "nicky", "joelle", "noelle", "kate", "fiona", "veena", "paulina",
+        "monica", "amelie", "audrey", "thomasina", "kyoko", "o-ren", "yuna", "sora",
+        "tingting", "ting-ting", "meijia", "sinji", "li-mu", "yu-shu", "flo",
+        "grandma", "sandy", "shelley", "damayanti", "andika", "mariska", "lisa"
+    ]
+
+    private static let maleNames: Set<String> = [
+        "alex", "aaron", "daniel", "fred", "tom", "oliver", "rishi", "evan",
+        "nathan", "eddy", "grandpa", "rocko", "jorge", "diego", "juan", "luca",
+        "yuri", "otoya", "minsu", "min-su", "bo-lin", "kangkang", "liang", "hao"
+    ]
+
+    private static func inferredGender(_ name: String) -> VoiceGender {
+        let lowered = name.lowercased()
+        // 系统音色名可能带括号后缀，如 "Samantha (Enhanced)"，取主名匹配。
+        let base = lowered.split(separator: "(").first.map(String.init) ?? lowered
+        let trimmed = base.trimmingCharacters(in: .whitespaces)
+        if femaleNames.contains(trimmed) { return .female }
+        if maleNames.contains(trimmed) { return .male }
+        return .unknown
+    }
+
+    // MARK: 兼容旧调用点
+
+    static func voices(isChinese: Bool) -> [FHVoice] {
+        allVoices().filter { $0.normalizedLanguage == (isChinese ? "zh-CN" : "en-US") }
+    }
+
     static func automaticVoiceName(forText text: String) -> String {
-        automaticVoice(for: text)?.name ?? L("voice.automatic")
+        automaticVoiceName(forText: text, preferredLanguage: AppSettings.shared.speechLanguage)
     }
 }

@@ -132,6 +132,8 @@ struct FHDocument: Codable, Identifiable, Hashable, Sendable {
     var chapters: [FHChapter]
     /// 导入时发现的问题（如扫描版 PDF 无文字层），朗读前如实告知用户。
     var warnings: [String]
+    /// 所属分类（书库可自建分类）；nil 表示未分类。
+    var collectionID: String? = nil
 
     var segmentCount: Int {
         chapters.reduce(0) { $0 + $1.segments.count }
@@ -160,7 +162,8 @@ struct FHDocument: Codable, Identifiable, Hashable, Sendable {
             segmentCount: segmentCount,
             createdAt: createdAt,
             estimatedSeconds: estimatedSeconds,
-            warningsCount: warnings.count
+            warningsCount: warnings.count,
+            collectionID: collectionID
         )
     }
 }
@@ -181,6 +184,28 @@ struct FHDocumentSummary: Codable, Identifiable, Hashable, Sendable {
     var createdAt: Date
     var estimatedSeconds: Double
     var warningsCount: Int
+    /// 所属分类；nil 表示未分类（兼容旧 index：缺键即 nil）。
+    var collectionID: String? = nil
+}
+
+// MARK: - 分类
+
+struct FHCollection: Codable, Identifiable, Hashable, Sendable {
+    var id: String
+    var name: String
+    var createdAt: Date
+    /// SF Symbols 名称，用于分类图标。
+    var symbol: String
+
+    init(id: String = UUID().uuidString,
+         name: String,
+         createdAt: Date = Date(),
+         symbol: String = "folder") {
+        self.id = id
+        self.name = name
+        self.createdAt = createdAt
+        self.symbol = symbol
+    }
 }
 
 // MARK: - 播放进度

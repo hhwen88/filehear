@@ -2,11 +2,14 @@ import SwiftUI
 
 // MARK: - 设置
 
+/// 设置页刻意不写「设置」二字：顶部是一张状态卡（本机朗读 / 离线状态 / 占用量），
+/// 下面按「朗读 → 显示 → 安全 → 离线与隐私 → 存储 → 关于」排列。
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var language: LanguageManager
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var player: PlaybackController
+    @StateObject private var lock = AppLock.shared
 
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -17,31 +20,94 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                languageSection
+                heroSection
+                interfaceLanguageSection
                 readingSection
                 displaySection
+                securitySection
                 offlineSection
                 storageSection
                 aboutSection
             }
             .listStyle(.insetGrouped)
-            .navigationTitle(L("settings.title"))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
-    // MARK: 语言
+    // MARK: 顶部状态卡
 
-    private var languageSection: some View {
+    private var heroSection: some View {
         Section {
-            Picker(L("settings.language"), selection: $language.language) {
-                ForEach(AppLanguage.allCases) { item in
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    Image(systemName: "waveform.and.doc")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                .fill(AppTheme.accentGradient)
+                        )
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("FileHear")
+                            .font(.headline)
+                        Text(L("settings.hero.subtitle"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+
+                HStack(spacing: 8) {
+                    statusChip(
+                        icon: "airplane",
+                        text: settings.offlineVerifiedAt == nil
+                            ? L("settings.offlineCheck.pending")
+                            : L("settings.offlineCheck.verified"),
+                        tint: settings.offlineVerifiedAt == nil ? .secondary : .green
+                    )
+                    statusChip(
+                        icon: "doc.text",
+                        text: L("settings.hero.docs", library.documents.count),
+                        tint: .secondary
+                    )
+                    statusChip(
+                        icon: "internaldrive",
+                        text: library.storageDescription,
+                        tint: .secondary
+                    )
+                }
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func statusChip(icon: String, text: String, tint: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.caption2)
+            Text(text).font(.caption2)
+        }
+        .foregroundColor(tint)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(
+            Capsule().fill(Color.primary.opacity(0.06))
+        )
+    }
+
+    // MARK: 界面语言
+
+    private var interfaceLanguageSection: some View {
+        Section {
+            Picker(L("settings.uiLanguage"), selection: $language.language) {
+                ForEach(AppLanguage.availableCases) { item in
                     Text(item.displayName).tag(item)
                 }
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
+            .pickerStyle(.menu)
         } header: {
-            Text(L("settings.language"))
+            Text(L("settings.uiLanguage"))
         } footer: {
             Text(L("settings.language.footer"))
         }
@@ -72,7 +138,7 @@ struct SettingsView: View {
             NavigationLink {
                 VoicePickerView()
             } label: {
-                HStack {
+                HStack(spacing: 10) {
                     Label(L("player.voice"), systemImage: "speaker.wave.2")
                     Spacer()
                     Text(currentVoiceName)
@@ -81,7 +147,19 @@ struct SettingsView: View {
                 }
             }
 
+            NavigationLink {
+                PronunciationSettingsView()
+            } label: {
+                HStack(spacing: 10) {
+                    Label(L("pron.title"), systemImage: "character.book.closed")
+                    Spacer()
+                    Text(settings.pronunciationFixEnabled ? L("pron.enabled") : L("pron.disabled"))
+                        .foregroundColor(.secondary)
+                }
+            }
+
             Toggle(L("player.autoAdvance"), isOn: $settings.autoAdvanceChapter)
+            Toggle(L("player.autoNextDocument"), isOn: $settings.autoPlayNextDocument)
             Toggle(L("player.loop"), isOn: $settings.loopCurrentSegment)
         } header: {
             Text(L("settings.reading"))
@@ -91,7 +169,14 @@ struct SettingsView: View {
     }
 
     private var currentVoiceName: String {
-        guard let identifier = settings.voiceIdentifier else { return L("voice.automatic") }
+        guard let identifier = settings.voiceIdentifier else {
+            let languageName = settings.speechLanguage
+                .flatMap { FHLanguageOption.option(forNormalized: $0)?.title }
+            if let languageName = languageName {
+                return "\(L("voice.automatic")) · \(languageName)"
+            }
+            return L("voice.automatic")
+        }
         return VoiceCatalog.allVoices().first(where: { $0.id == identifier })?.name ?? L("voice.automatic")
     }
 
@@ -113,6 +198,37 @@ struct SettingsView: View {
             Text(L("settings.display"))
         } footer: {
             Text(L("settings.contrast.footer"))
+        }
+    }
+
+    // MARK: 安全
+
+    private var securitySection: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { settings.biometricLockEnabled },
+                set: { newValue in
+                    settings.biometricLockEnabled = newValue
+                    if newValue {
+                        // 打开后立刻锁一次并验证，确保用户记住的是「能解锁」的那张脸/那根手指。
+                        AppLock.shared.lockIfNeeded()
+                        Task { await AppLock.shared.unlock() }
+                    }
+                }
+            )) {
+                Label(L("lock.setting.title"), systemImage: lock.biometrySymbol)
+            }
+            .disabled(!lock.isBiometricAvailable)
+
+            if !lock.isBiometricAvailable {
+                Text(L("lock.setting.unavailable"))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        } header: {
+            Text(L("settings.security"))
+        } footer: {
+            Text(L("lock.setting.footer"))
         }
     }
 
@@ -191,7 +307,7 @@ struct SettingsView: View {
                 Text("\(library.documents.count)")
                     .foregroundColor(.secondary)
             }
-            Link(destination: URL(string: "mailto:support@filehear.com")!) {
+            Link(destination: URL(string: "mailto:hi@filehear.com")!) {
                 Label(L("settings.contact"), systemImage: "envelope")
             }
         } header: {

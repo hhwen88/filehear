@@ -186,6 +186,7 @@
 "legal.terms.title" = "用户协议";
 "legal.updated" = "最后更新：2026 年 12 月 23 日";
 "legal.missing" = "无法加载该文档。";
+"legal.languageNote" = "目前仅提供英文与简体中文版本，下方为英文原文。";
 
 /* ===== 引导 ===== */
 "onboarding.skip" = "跳过";
@@ -197,3 +198,91 @@
 "onboarding.page2.body" = "正在朗读的句子会逐词高亮。在正文里点一下，就从那个字开始接着读。";
 "onboarding.page3.title" = "PDF、EPUB、Word、TXT、Markdown";
 "onboarding.page3.body" = "可以从「文件」导入，也可以在别的 App 里分享过来。长文档会自动分章，方便随时跳转、随时接着听。";
+/* ===== 新增：语言 / 音色 ===== */
+"lang.zhCN" = "中文（普通话）";
+"lang.yue" = "中文（粤语）";
+"lang.en" = "英语";
+"lang.ja" = "日语";
+"lang.ko" = "韩语";
+"lang.hi" = "印地语";
+"lang.es" = "西班牙语";
+"lang.fr" = "法语";
+"lang.bn" = "孟加拉语";
+"lang.pt" = "葡萄牙语";
+"lang.id" = "印尼语";
+
+"voice.language" = "朗读语言";
+"voice.language.auto" = "按正文自动判断";
+"voice.section.language" = "朗读语言";
+"voice.language.footer" = "决定用哪种语言的声音来读，以及试听用哪种语言。除非某篇文档的口音明显不对，否则保持「自动」即可。";
+"voice.section.missing" = "本机未安装";
+"voice.missing.hint" = "这个语言还没有可用声音";
+"voice.missing.footer" = "在 iOS「设置 → 辅助功能 → 朗读内容 → 声音」里下载后再回来。FileHear 自己不会下载任何东西。";
+"voice.section.others" = "本机其它音色";
+"voice.section.others.footer" = "这些语言不在 FileHear 的测试范围内，通常能读，但排版与读音未做验证。";
+"voice.gender.female" = "女声";
+"voice.gender.male" = "男声";
+"voice.gender.disclaimer" = "音色性别是按系统音色名推断的——iOS 并不提供这个字段。请用「试听」按耳朵挑；没有标注只是表示我们判断不出来。";
+
+/* ===== 新增：读音纠正 ===== */
+"pron.title" = "读音纠正";
+"pron.enabled" = "纠正已知的读错字";
+"pron.disabled" = "已关闭";
+"pron.footer" = "iOS 的朗读引擎自己决定读音，App 没办法直接指定某个字读第几声。FileHear 能做的是把送给引擎的文字换成一个等长的同音写法（应该 → 鹰该），从而把读音纠正过来；屏幕上显示和高亮始终是原文。";
+"pron.builtin" = "内置词条";
+"pron.builtin.footer" = "左滑可以停用某条。每条替换前后字数完全相同，否则逐词高亮会错位。";
+"pron.custom" = "我的词条";
+"pron.hidden" = "已停用";
+"pron.restore" = "恢复";
+"pron.hide" = "停用";
+"pron.add" = "添加词条";
+"pron.add.section" = "添加词条";
+"pron.source.placeholder" = "原文，例如：重要";
+"pron.spoken.placeholder" = "希望读成，例如：仲要";
+"pron.add.footer" = "两段文字的字数必须相同，建议先用两字词试试。";
+"pron.error.empty" = "两栏都要填写。";
+"pron.error.same" = "两段文字完全一样，等于没改。";
+"pron.error.length" = "两段文字字数必须相同，否则高亮会错位。";
+"pron.error.duplicate" = "这个词已经有词条了。";
+"pron.error.short" = "至少用两个字，单字替换会误伤太多词。";
+
+/* ===== 新增：播放 / 分类 / 拍照 / 应用锁 ===== */
+"player.autoNextDocument" = "读完自动读下一篇";
+"library.filter.all" = "全部";
+"library.filter.uncategorized" = "未分类";
+"library.collection.new" = "新建分类";
+"library.collection.placeholder" = "分类名称";
+"library.collection.delete" = "删除分类";
+"library.collection.remove" = "移出分类";
+"library.collection.assign" = "归入分类";
+"library.collection.empty" = "还没有分类";
+"collection.error.duplicate" = "已经有叫「%@」的分类了。";
+"error.textTooShort" = "识别出来的文字太短，没法朗读。";
+"library.scan" = "拍照朗读";
+"scan.title" = "标题";
+"scan.review.title" = "确认识别结果";
+"scan.titlePlaceholder" = "标题";
+"scan.text" = "识别出的文字";
+"scan.text.footer" = "文字识别不可能百分百准确。存之前先改掉明显的错字——后面读出来的就是这段文字。";
+"scan.autoTitle" = "拍照 %@";
+"scan.defaultTitle" = "拍照文档";
+"scan.error.noText" = "这张照片里没有识别到文字。靠近一点、避开反光再试。";
+"settings.hero.subtitle" = "在本机把文档读给你听";
+"settings.hero.docs" = "%d 篇";
+"settings.uiLanguage" = "界面语言";
+"settings.security" = "安全";
+"lock.title" = "FileHear 已锁定";
+"lock.subtitle" = "解锁后才能查看书库。";
+"lock.unlock" = "解锁";
+"lock.unlocking" = "正在解锁…";
+"lock.reason" = "解锁 FileHear 以查看你的文档";
+"lock.passcode" = "设备密码";
+"lock.setting.title" = "需要 Face ID / 密码解锁";
+"lock.setting.unavailable" = "这台设备还没有设置 Face ID 或触控 ID，无法开启。";
+"lock.setting.footer" = "App 进入后台后锁住书库。这是一道隐私遮罩，不是加密——文档只有通过本 App 才能打开，但数据本身没有再叠一层加密，仍由 iOS 文件保护负责。";
+"lock.error.cancel" = "已取消解锁。";
+"lock.error.unavailable" = "这台设备不支持生物识别解锁。";
+"lock.error.notEnrolled" = "还没有录入 Face ID 或指纹，请先在 iOS 设置里录入。";
+"lock.error.lockout" = "尝试次数过多，请用设备密码解锁。";
+"lock.error.failed" = "没有识别成功，请再试一次。";
+"lock.error.generic" = "解锁失败，请再试一次。";

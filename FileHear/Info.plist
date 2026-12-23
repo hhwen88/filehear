@@ -30,6 +30,14 @@
 	<array>
 		<string>en</string>
 		<string>zh-Hans</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>hi</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>bn</string>
+		<string>pt</string>
+		<string>id</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
@@ -151,5 +159,12 @@
 	<!-- 纯端侧：无网络、无账号、无分析 SDK、无 ATS 例外、无出口加密。 -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- 拍照朗读：只用系统文档相机取景 + 端侧 Vision 识别，图片不上传、不写相册。 -->
+	<!-- 默认文案用英文（CFBundleDevelopmentRegion=en），各语种在 *.lproj/InfoPlist.strings 覆盖。 -->
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a page, then recognize and read its text on this device. Photos are never uploaded or saved.</string>
+	<!-- 应用锁：用 Face ID 保护书库不被他人翻看。 -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock FileHear so that other people cannot browse your documents.</string>
 </dict>
 </plist>

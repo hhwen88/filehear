@@ -1,0 +1,8 @@
+/* ऐप का दिखने वाला नाम (हिन्दी) + अनुमतियों का उद्देश्य */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* कैमरा (पृष्ठ स्कैन करके टेक्स्ट पहचानना) */
+"NSCameraUsageDescription" = "पेज को इसी डिवाइस पर पहचानकर पढ़ा जाता है। फ़ोटो अपलोड या सहेजी नहीं जाती।";
+/* Face ID (ऐप लॉक) */
+"NSFaceIDUsageDescription" = "FileHear अनलॉक करने के लिए, ताकि दूसरे लोग आपके दस्तावेज़ न देख सकें।";

@@ -1,0 +1,8 @@
+/* 앱 표시 이름(한국어) + 권한 사용 목적 */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* 카메라(페이지 촬영 → 글자 인식) */
+"NSCameraUsageDescription" = "촬영한 페이지는 이 기기에서 글자를 인식해 읽어 줍니다. 사진은 업로드되거나 저장되지 않습니다.";
+/* Face ID(앱 잠금) */
+"NSFaceIDUsageDescription" = "FileHear 잠금을 해제하는 데 사용합니다. 다른 사람이 내 문서를 볼 수 없게 합니다.";

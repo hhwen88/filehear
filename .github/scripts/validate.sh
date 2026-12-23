@@ -69,6 +69,8 @@ for f in \
   "FileHear/Services/AudioSessionManager.swift" \
   "FileHear/Services/SpeechEstimator.swift" \
   "FileHear/Services/VoiceCatalog.swift" \
+  "FileHear/Services/PronunciationLexicon.swift" \
+  "FileHear/Services/AppLock.swift" \
   "FileHear/Services/Parsing/DocumentParser.swift" \
   "FileHear/Services/Parsing/TextPipeline.swift" \
   "FileHear/Services/Parsing/TextDecoding.swift" \
@@ -82,6 +84,9 @@ for f in \
   "FileHear/Views/PlayerBar.swift" \
   "FileHear/Views/PlayerSheet.swift" \
   "FileHear/Views/VoicePickerView.swift" \
+  "FileHear/Views/SeekBar.swift" \
+  "FileHear/Views/ScanToDocument.swift" \
+  "FileHear/Views/PronunciationSettingsView.swift" \
   "FileHear/Views/ChapterTextView.swift" \
   "FileHear/Views/SettingsView.swift" \
   "FileHear/Views/StorageView.swift" \
@@ -101,8 +106,17 @@ for f in \
   "FileHear/Resources/Legal/legal_terms_zh.txt" \
   "FileHear/Resources/Samples/sample_en.txt" \
   "FileHear/Resources/Samples/sample_zh.txt" \
+  "FileHear/Resources/Samples/sample_ja.txt" \
+  "FileHear/Resources/Samples/sample_ko.txt" \
+  "FileHear/Resources/Samples/sample_hi.txt" \
+  "FileHear/Resources/Samples/sample_es.txt" \
+  "FileHear/Resources/Samples/sample_fr.txt" \
+  "FileHear/Resources/Samples/sample_bn.txt" \
+  "FileHear/Resources/Samples/sample_pt.txt" \
+  "FileHear/Resources/Samples/sample_id.txt" \
   ".github/workflows/ios-testflight.yml" \
-  "Scripts/check_localization.py"
+  "Scripts/check_localization.py" \
+  "Scripts/check_packs.py"
 do
   require_file "$f"
 done
@@ -163,13 +177,26 @@ else
   ok "无 ATS 例外声明"
 fi
 
-# 中文 / 英文两种本地化（PlistBuddy 打印数组元素时带前导 Tab，先去掉再整行比较）
+# 界面语言包：10 个语种必须整包存在（en/zh-Hans + ja/ko/hi/es/fr/bn/pt/id）。
+# 缺一个该语种就不会出现在设置里（AppLanguage.availableCases 只列整包语言）。
 LOCALIZATIONS="$(plist_get "CFBundleLocalizations" | sed 's/^[[:space:]]*//')"
-if printf '%s\n' "$LOCALIZATIONS" | grep -qx "en" && printf '%s\n' "$LOCALIZATIONS" | grep -qx "zh-Hans"; then
-  ok "CFBundleLocalizations 含 en 与 zh-Hans"
-else
-  bad "CFBundleLocalizations 必须同时包含 en 与 zh-Hans"
-fi
+for lang_code in en zh-Hans ja ko hi es fr bn pt id; do
+  if printf '%s\n' "$LOCALIZATIONS" | grep -qx "$lang_code"; then
+    ok "CFBundleLocalizations 含 $lang_code"
+  else
+    bad "CFBundleLocalizations 缺少 $lang_code"
+  fi
+done
+# 反向检查：磁盘上每个 *.lproj 都要在 Info.plist 里声明，避免打了包却"没注册"
+for dir in FileHear/Resources/*.lproj; do
+  [ -d "$dir" ] || continue
+  lname="$(basename "$dir" .lproj)"
+  if printf '%s\n' "$LOCALIZATIONS" | grep -qx "$lname"; then
+    :
+  else
+    bad "语言目录 $lname.lproj 未在 CFBundleLocalizations 中声明"
+  fi
+done
 
 # 支持的导入类型：PDF / EPUB / DOCX / 纯文本
 DOC_TYPES="$(plist_get CFBundleDocumentTypes)"
@@ -269,20 +296,32 @@ fi
 # ---------------------------------------------------------------- 5. 本地化
 section "5/8 本地化一致性"
 
-for f in FileHear/Resources/en.lproj/Localizable.strings FileHear/Resources/zh-Hans.lproj/Localizable.strings \
-         FileHear/Resources/en.lproj/InfoPlist.strings FileHear/Resources/zh-Hans.lproj/InfoPlist.strings; do
-  if plutil -lint "$f" >/dev/null 2>&1; then
-    ok "strings 语法合法：$f"
-  else
-    bad "strings 语法非法：$f"
-  fi
+for lproj in FileHear/Resources/*.lproj; do
+  [ -d "$lproj" ] || continue
+  for f in "$lproj/Localizable.strings" "$lproj/InfoPlist.strings"; do
+    if [ ! -f "$f" ]; then
+      bad "缺少 $f"
+      continue
+    fi
+    if plutil -lint "$f" >/dev/null 2>&1; then
+      ok "strings 语法合法：$f"
+    else
+      bad "strings 语法非法：$f"
+    fi
+  done
 done
 
 if command -v python3 >/dev/null 2>&1; then
   if python3 Scripts/check_localization.py "$ROOT"; then
-    ok "键集合与占位符检查通过"
+    ok "en/zh 键集合与占位符检查通过"
   else
     bad "本地化键集合不一致（详见上方输出）"
+  fi
+  # check_localization.py 只管 en/zh 与源码引用；这里再横向比对全部语言包
+  if python3 Scripts/check_packs.py "$ROOT"; then
+    ok "全部语言包键集合与占位符一致"
+  else
+    bad "存在语言包缺键／多键／占位符不一致（详见上方输出）"
   fi
 else
   warn "未找到 python3，跳过键集合检查"

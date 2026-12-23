@@ -186,6 +186,7 @@
 "legal.terms.title" = "Terms of Use";
 "legal.updated" = "Last updated: 23 December 2026";
 "legal.missing" = "This document could not be loaded.";
+"legal.languageNote" = "Only the English and Simplified Chinese versions are finalised for now; the English text follows.";
 
 /* ===== 引导 ===== */
 "onboarding.skip" = "Skip";
@@ -197,3 +198,92 @@
 "onboarding.page2.body" = "The sentence being spoken is highlighted word by word. Tap anywhere in the text to jump there and keep going.";
 "onboarding.page3.title" = "PDF, EPUB, Word, TXT, Markdown";
 "onboarding.page3.body" = "Import from Files or share from another app. Long documents are split into chapters, so you can jump around and resume where you stopped.";
+/* ===== 新增：语言 / 音色 ===== */
+"lang.zhCN" = "Chinese (Mandarin)";
+"lang.yue" = "Chinese (Cantonese)";
+"lang.en" = "English";
+"lang.ja" = "Japanese";
+"lang.ko" = "Korean";
+"lang.hi" = "Hindi";
+"lang.es" = "Spanish";
+"lang.fr" = "French";
+"lang.bn" = "Bengali";
+"lang.pt" = "Portuguese";
+"lang.id" = "Indonesian";
+
+"voice.language" = "Spoken language";
+"voice.language.auto" = "Detect from text";
+"voice.section.language" = "Reading language";
+"voice.language.footer" = "This decides which voice reads a document and which language the preview uses. Leave it on automatic unless a document is read with the wrong accent.";
+"voice.section.missing" = "Not installed on this device";
+"voice.missing.hint" = "No voice for this language yet";
+"voice.missing.footer" = "Install it in iOS Settings → Accessibility → Spoken Content → Voices, then come back. Nothing is downloaded by FileHear itself.";
+"voice.section.others" = "Other voices on this device";
+"voice.section.others.footer" = "These languages are outside FileHear's tested set. They usually work, but text layout and pronunciation are not checked.";
+"voice.gender.female" = "Female";
+"voice.gender.male" = "Male";
+"voice.gender.disclaimer" = "Voice gender is inferred from the system voice name — iOS does not expose it. Use Preview and pick by ear; an unlabelled voice simply means we could not tell.";
+
+/* ===== 新增：读音纠正 ===== */
+"pron.title" = "Pronunciation";
+"pron.enabled" = "Fix known mispronunciations";
+"pron.disabled" = "Off";
+"pron.footer" = "iOS speech picks its own pronunciation and cannot be told how to read a character. What FileHear can do is swap the text it sends to the engine for an equal-length homophone (应该 → 鹰该), so the reading is corrected. On-screen text and highlighting always show your original wording.";
+"pron.builtin" = "Built-in entries";
+"pron.builtin.footer" = "Swipe left to disable an entry. Every entry keeps the same character count, otherwise word highlighting would drift.";
+"pron.custom" = "My entries";
+"pron.hidden" = "Disabled entries";
+"pron.restore" = "Restore";
+"pron.hide" = "Disable";
+"pron.add" = "Add entry";
+"pron.add.section" = "Add an entry";
+"pron.source.placeholder" = "Text as written, e.g. 重要";
+"pron.spoken.placeholder" = "How it should sound, e.g. 仲要";
+"pron.add.footer" = "Both strings must have the same number of characters. Try a two-character word first.";
+"pron.error.empty" = "Both fields are required.";
+"pron.error.same" = "The two strings are identical, so nothing would change.";
+"pron.error.length" = "The two strings must be the same length, otherwise highlighting drifts.";
+"pron.error.duplicate" = "This text already has an entry.";
+"pron.error.short" = "Use at least two characters — single-character swaps break too many words.";
+
+/* ===== 新增：播放 / 分类 / 拍照 / 应用锁 ===== */
+"player.autoNextDocument" = "Continue to the next document";
+"library.filter.all" = "All";
+"library.filter.uncategorized" = "Unfiled";
+"library.collection.new" = "New collection";
+"library.collection.placeholder" = "Collection name";
+"library.collection.delete" = "Delete collection";
+"library.collection.remove" = "Remove from collection";
+"library.collection.assign" = "Move to collection";
+"library.collection.empty" = "No collections yet";
+"collection.error.duplicate" = "A collection named “%@” already exists.";
+"error.textTooShort" = "The recognised text is too short to read aloud.";
+"library.scan" = "Scan a page";
+"scan.title" = "Title";
+"scan.review.title" = "Review scan";
+"scan.titlePlaceholder" = "Title";
+"scan.text" = "Recognised text";
+"scan.text.footer" = "Text recognition is not perfect. Fix obvious errors before saving — this is exactly what will be read aloud.";
+"scan.autoTitle" = "Scan %@";
+"scan.defaultTitle" = "Scanned page";
+"scan.error.noText" = "No text was found in the photo. Move closer, avoid glare, and try again.";
+
+"settings.hero.subtitle" = "Documents read aloud on this device";
+"settings.hero.docs" = "%d docs";
+"settings.uiLanguage" = "Interface language";
+"settings.security" = "Security";
+"lock.title" = "FileHear is locked";
+"lock.subtitle" = "Unlock to open your library.";
+"lock.unlock" = "Unlock";
+"lock.unlocking" = "Unlocking…";
+"lock.reason" = "Unlock FileHear to see your documents";
+"lock.passcode" = "Device passcode";
+"lock.setting.title" = "Require Face ID / passcode";
+"lock.setting.unavailable" = "This device has no Face ID or Touch ID set up, so the lock cannot be enabled.";
+"lock.setting.footer" = "Locks the library when the app goes to the background. This is a privacy screen, not encryption — documents stay readable only through this app, but the data itself is not encrypted on top of iOS file protection.";
+"lock.error.cancel" = "Unlock cancelled.";
+"lock.error.unavailable" = "Biometric unlock is not available on this device.";
+"lock.error.notEnrolled" = "No Face ID or fingerprint is enrolled. Set it up in iOS Settings first.";
+"lock.error.lockout" = "Too many attempts. Unlock with the device passcode.";
+"lock.error.failed" = "Not recognised. Try again.";
+"lock.error.generic" = "Could not unlock. Try again.";

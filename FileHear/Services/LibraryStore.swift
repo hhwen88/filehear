@@ -22,6 +22,8 @@ struct BannerMessage: Identifiable, Equatable {
 private struct LibraryIndex: Codable {
     var documents: [FHDocumentSummary] = []
     var progress: [String: FHProgress] = [:]
+    /// 可选：旧版本 index 里没有这个键，缺省即「还没有分类」。
+    var collections: [FHCollection]?
 }
 
 // MARK: - 书库
@@ -42,6 +44,7 @@ final class LibraryStore: ObservableObject {
     static let shared = LibraryStore()
 
     @Published private(set) var documents: [FHDocumentSummary] = []
+    @Published private(set) var collections: [FHCollection] = []
     @Published private(set) var progress: [String: FHProgress] = [:]
     @Published private(set) var isImporting = false
     @Published private(set) var importStatus: String = ""
@@ -110,10 +113,11 @@ final class LibraryStore: ObservableObject {
         guard let index = try? indexDecoder.decode(LibraryIndex.self, from: data) else { return }
         documents = index.documents.sorted { $0.createdAt > $1.createdAt }
         progress = index.progress
+        collections = (index.collections ?? []).sorted { $0.createdAt < $1.createdAt }
     }
 
     private func saveIndex() {
-        let index = LibraryIndex(documents: documents, progress: progress)
+        let index = LibraryIndex(documents: documents, progress: progress, collections: collections)
         guard let data = try? indexEncoder.encode(index) else { return }
         try? data.write(to: Self.indexURL, options: .atomic)
     }
@@ -287,7 +291,9 @@ final class LibraryStore: ObservableObject {
         if let existing = documents.first(where: { $0.title == L("sample.title") }) {
             return existing
         }
-        let resource = LanguageManager.shared.isChinese ? "sample_zh" : "sample_en"
+        // 示例正文必须跟随界面语言（见 LanguageManager.sampleResourceName），
+        // 否则日文界面里点开示例听到的是英文。
+        let resource = LanguageManager.shared.sampleResourceName
         guard let url = Bundle.main.url(forResource: resource, withExtension: "txt") else {
             banner = .failure(L("error.sampleMissing"))
             return nil
@@ -343,6 +349,112 @@ final class LibraryStore: ObservableObject {
         guard progress[id] != value else { return }
         progress[id] = value
         saveIndex()
+    }
+
+    // MARK: 分类
+
+    func documents(in collectionID: String) -> [FHDocumentSummary] {
+        documents.filter { $0.collectionID == collectionID }
+    }
+
+    var uncategorizedDocuments: [FHDocumentSummary] {
+        documents.filter { $0.collectionID == nil }
+    }
+
+    func collectionCount(_ collectionID: String) -> Int {
+        documents.reduce(0) { $0 + ($1.collectionID == collectionID ? 1 : 0) }
+    }
+
+    @discardableResult
+    func addCollection(name rawName: String, symbol: String = "folder") -> FHCollection? {
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        guard !collections.contains(where: { $0.name == name }) else {
+            banner = .failure(L("collection.error.duplicate", name))
+            return nil
+        }
+        let collection = FHCollection(name: name, symbol: symbol)
+        collections.append(collection)
+        saveIndex()
+        return collection
+    }
+
+    func renameCollection(id: String, to newName: String) {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        guard let index = collections.firstIndex(where: { $0.id == id }) else { return }
+        collections[index].name = name
+        saveIndex()
+    }
+
+    /// 删除分类只删分类本身，文档回到「未分类」，绝不连删文档。
+    func deleteCollection(id: String) {
+        collections.removeAll { $0.id == id }
+        for index in documents.indices where documents[index].collectionID == id {
+            documents[index].collectionID = nil
+            if var detail = cache[documents[index].id] {
+                detail.collectionID = nil
+                cache[detail.id] = detail
+                if let data = try? indexEncoder.encode(detail) {
+                    try? data.write(to: documentFileURL(detail.id), options: .atomic)
+                }
+            } else if var detail = document(id: documents[index].id) {
+                detail.collectionID = nil
+                cache[detail.id] = detail
+                if let data = try? indexEncoder.encode(detail) {
+                    try? data.write(to: documentFileURL(detail.id), options: .atomic)
+                }
+            }
+        }
+        saveIndex()
+    }
+
+    /// 把文档放进分类（collectionID 传 nil 等于移出分类）。
+    func assign(documentIDs: [String], to collectionID: String?) {
+        for id in documentIDs {
+            if let index = documents.firstIndex(where: { $0.id == id }) {
+                documents[index].collectionID = collectionID
+            }
+            if var detail = document(id: id) {
+                detail.collectionID = collectionID
+                cache[id] = detail
+                if let data = try? indexEncoder.encode(detail) {
+                    try? data.write(to: documentFileURL(id), options: .atomic)
+                }
+            }
+        }
+        saveIndex()
+    }
+
+    /// 书库排序里的下一篇（按 created_at 倒序，即界面自上而下）。
+    func nextDocument(after id: String) -> FHDocumentSummary? {
+        guard let index = documents.firstIndex(where: { $0.id == id }) else { return nil }
+        let next = index + 1
+        return next < documents.count ? documents[next] : nil
+    }
+
+    // MARK: 纯文本导入（拍照识别 / 粘贴文本 / 其它 App 分享的字符串）
+
+    /// 把一段纯文本写成临时 .txt 再走统一导入管线，格式、编码、分段逻辑与文件导入完全一致。
+    @discardableResult
+    func importText(_ text: String, title suggestedTitle: String) async -> FHDocumentSummary? {
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard body.count >= 20 else {
+            banner = .failure(L("error.textTooShort"))
+            return nil
+        }
+        let safeTitle = suggestedTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fileName = (safeTitle.isEmpty ? L("scan.defaultTitle") : safeTitle) + ".txt"
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fh-\(UUID().uuidString).txt")
+        do {
+            try body.write(to: tempURL, atomically: true, encoding: .utf8)
+        } catch {
+            banner = .failure(error.localizedDescription)
+            return nil
+        }
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        return await importFile(at: tempURL, displayName: fileName)
     }
 
     // MARK: 存储

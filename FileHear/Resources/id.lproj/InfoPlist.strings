@@ -1,0 +1,8 @@
+/* Nama tampilan aplikasi (Bahasa Indonesia) + tujuan izin */
+"CFBundleDisplayName" = "FileHear";
+"CFBundleName" = "FileHear";
+
+/* Kamera (memindai halaman lalu mengenali teks) */
+"NSCameraUsageDescription" = "Halaman dikenali lalu dibacakan di perangkat ini. Foto tidak diunggah dan tidak disimpan.";
+/* Face ID (kunci aplikasi) */
+"NSFaceIDUsageDescription" = "Dipakai untuk membuka kunci FileHear agar orang lain tidak bisa melihat dokumen Anda.";

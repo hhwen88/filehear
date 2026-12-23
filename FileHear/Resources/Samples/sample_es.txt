@@ -1,0 +1,19 @@
+Te damos la bienvenida a FileHear. Este es el documento de ejemplo incluido en la app. No se conecta a internet ni pide iniciar sesión. Todo lo que vas a oír lo sintetiza el motor de voz de este dispositivo. Si activas el modo avión, la lectura sigue igual.
+
+Lo primero que conviene saber es que todo el procesado ocurre dentro del dispositivo. Al importar un archivo se guarda una copia en la app, se extrae el texto y se divide en frases para el motor de voz. Nunca se envía una petición a un servidor.
+
+Se admiten cinco formatos. PDF para informes y manuales, EPUB para libros electrónicos, DOCX para archivos de Word, y TXT y Markdown para tus notas. En PDF el archivo debe tener capa de texto.
+
+Los documentos largos se dividen en capítulos automáticamente. El criterio no es el número de páginas sino la cantidad de texto, así que cada capítulo dura una sesión cómoda. Si el original trae títulos, se conservan; si no, se numeran por orden.
+
+Durante la lectura, la frase que suena se marca con un fondo suave y la palabra exacta se ilumina. Ambas marcas vienen de los rangos que informa el motor de voz, no de una estimación, así que no se desalinean al cambiar la velocidad.
+
+La barra inferior tiene frase anterior, reproducir, frase siguiente y velocidad. La velocidad va de 0,6x a 2x y se aplica desde la frase actual. Al tocar el título se abre el panel completo.
+
+En el panel puedes escuchar y elegir la voz. El temporizador ofrece 15, 30, 45 o 60 minutos, o «parar al final del capítulo». También puedes repetir una frase o continuar con el capítulo siguiente.
+
+El progreso se guarda solo, así que al volver a abrir la app sigues donde lo dejaste. El tamaño del texto y el alto contraste se ajustan en pantalla, y puedes mantener la pantalla encendida mientras lees.
+
+En Ajustes hay una comprobación sin conexión: verifica que las voces estén instaladas, que el motor arranque, que el procesado funcione y que la app no tenga código de red.
+
+Cuando termines este ejemplo, bórralo e importa tu primer documento real. Que lo disfrutes.
