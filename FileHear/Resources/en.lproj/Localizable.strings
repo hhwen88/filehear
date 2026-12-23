@@ -1,0 +1,199 @@
+/* FileHear — English strings. 键集合必须与 zh-Hans.lproj/Localizable.strings 完全一致（CI 会校验）。 */
+
+/* ===== 通用 ===== */
+"common.cancel" = "Cancel";
+"common.save" = "Save";
+"common.delete" = "Delete";
+"common.done" = "Done";
+"common.rename" = "Rename";
+"common.more" = "More";
+
+"tab.library" = "Library";
+"tab.settings" = "Settings";
+
+"duration.seconds" = "%d s";
+"duration.minutes" = "%d min";
+"duration.hours" = "%d h";
+"duration.hoursMinutes" = "%d h %d min";
+
+"format.txt" = "TXT";
+
+"chapter.page" = "Page %d";
+"chapter.ordinal" = "Chapter %d";
+"chapter.continued" = "%@ (cont. %d)";
+"chapter.meta" = "%d sentences · %@";
+
+/* ===== 书库 ===== */
+"library.title" = "Library";
+"library.search" = "Search documents";
+"library.import" = "Import";
+"library.sample" = "Try a sample document";
+"library.continue" = "Continue listening";
+"library.continue.detail" = "Chapter %d of %d";
+"library.section.all" = "All documents (%d)";
+"library.empty.title" = "Nothing to listen to yet";
+"library.empty.message" = "Import a PDF, EPUB, Word, TXT or Markdown file. It is read out loud right here on this device — no upload, no sign-in.";
+"library.search.empty.title" = "No documents match";
+"library.search.empty.message" = "Try another keyword, or clear the search field.";
+"library.rename.title" = "Rename document";
+"library.rename.placeholder" = "Title";
+"library.delete.confirm.title" = "Delete this document?";
+"library.deleteAll" = "Delete all documents";
+"library.deleteAll.confirm" = "This removes every imported document and its reading progress from this device.";
+"library.meta.chapters" = "%d chapters";
+"library.meta.characters" = "%d characters";
+"library.meta.warning" = "%d import warnings";
+
+/* ===== 导入 ===== */
+"import.status.copying" = "Copying file…";
+"import.status.parsing" = "Extracting text…";
+"import.status.saving" = "Preparing playback…";
+"import.success" = "Added “%@” · %d chapters";
+"import.warning.scannedPages" = "%d of %d pages have no text layer (they look like scans). Speech needs a text layer, so those pages are skipped.";
+"import.warning.unreadableSections" = "%d sections could not be read and were skipped.";
+"import.warning.emptyBlocks" = "%d pages or sections contained no readable text.";
+
+/* ===== 错误 ===== */
+"error.unsupportedFormat" = "%@ is not a supported format. Use PDF, EPUB, DOCX, TXT or Markdown.";
+"error.fileTooLarge" = "This file is larger than %d MB. Please split it first.";
+"error.unreadableFile" = "Could not read %@. The file may be damaged or protected.";
+"error.corruptedArchive" = "The file structure is damaged (%@).";
+"error.emptyText" = "No text was found in this file.";
+"error.emptyDocument" = "No readable text was found in this document.";
+"error.zipUnsupported" = "Unsupported compression inside the file (%@).";
+"error.requiresOCR" = "This PDF has no text layer, so it looks like a scanned document. OCR is planned for a later version.";
+"error.sampleMissing" = "The bundled sample document is missing from this build.";
+
+"sample.title" = "Welcome to FileHear";
+
+/* ===== 阅读 ===== */
+"reader.chapterIndex" = "%d / %d";
+"reader.chapters" = "Chapters";
+"reader.display" = "Display";
+"reader.loadFailed.title" = "Cannot open this document";
+"reader.loadFailed.message" = "The stored copy is missing or damaged. Please import the file again.";
+"reader.emptyChapter.title" = "Nothing to read here";
+"reader.emptyChapter.message" = "This chapter has no text. Try the next one.";
+
+/* ===== 播放 ===== */
+"player.play" = "Play";
+"player.pause" = "Pause";
+"player.previous" = "Previous sentence";
+"player.next" = "Next sentence";
+"player.speed" = "Speed";
+"player.speed.current" = "Current speed";
+"player.speed.footer" = "Changes take effect from the current sentence.";
+"player.status" = "Ch. %d/%d · %d/%d";
+"player.hint.tapPlay" = "Tap play to start from here";
+"player.panel.title" = "Now playing";
+"player.voice" = "Voice";
+"player.voice.current" = "Voice";
+"player.sleep" = "Sleep timer";
+"player.sleep.minutes" = "%d min";
+"player.sleep.chapter" = "Stop at end of chapter";
+"player.sleep.active" = "Stopping in";
+"player.sleep.chapter.active" = "Will stop at the end of this chapter";
+"player.sleep.cancel" = "Turn off sleep timer";
+"player.behaviour" = "Playback";
+"player.loop" = "Repeat current sentence";
+"player.autoAdvance" = "Continue to next chapter";
+
+/* ===== 音色 ===== */
+"voice.automatic" = "Automatic";
+"voice.automatic.detail" = "Picks a Chinese or English voice to match the text";
+"voice.section.chinese" = "Chinese voices";
+"voice.section.english" = "English voices";
+"voice.preview" = "Preview";
+"voice.preview.zh" = "这是离线朗读的试听效果，全部在设备上完成。";
+"voice.preview.en" = "This is how offline reading sounds. Everything runs on this device.";
+"voice.footer" = "All voices ship with iOS and synthesize on this device. You can download more high-quality voices in Settings → Accessibility → Spoken Content.";
+"voice.quality.premium" = "Premium";
+"voice.quality.enhanced" = "Enhanced";
+"voice.language.zhCN" = "Chinese (Mandarin)";
+"voice.language.zhTW" = "Chinese (Taiwan)";
+"voice.language.zhHK" = "Chinese (Hong Kong)";
+"voice.language.zh" = "Chinese";
+"voice.language.enUS" = "English (US)";
+"voice.language.enGB" = "English (UK)";
+"voice.language.enAU" = "English (Australia)";
+"voice.language.en" = "English";
+
+/* ===== 设置 ===== */
+"settings.title" = "Settings";
+"settings.language" = "Language";
+"settings.language.system" = "Follow system";
+"settings.language.footer" = "Language of the interface and sample document. FileHear follows your system language by default.";
+"settings.reading" = "Reading";
+"settings.reading.footer" = "Speech is synthesized entirely on this device.";
+"settings.display" = "Display & accessibility";
+"settings.textsize" = "Text size";
+"settings.textsize.standard" = "Standard";
+"settings.textsize.large" = "Large";
+"settings.textsize.xlarge" = "Extra large";
+"settings.contrast" = "High contrast";
+"settings.contrast.footer" = "Pure black background with bright text, for low vision and strong sunlight.";
+"settings.keepAwake" = "Keep screen on while reading";
+"settings.haptics" = "Haptic feedback";
+"settings.autoAdvance" = "Continue to next chapter";
+"settings.privacy" = "Offline & privacy";
+"settings.privacy.footer" = "No account, no analytics, no uploads. Your documents never leave this device.";
+"settings.offlineCheck" = "Offline self-check";
+"settings.offlineCheck.verified" = "Verified";
+"settings.offlineCheck.pending" = "Not run";
+"settings.storage" = "Storage";
+"settings.storage.usage" = "Space used";
+"settings.about" = "About";
+"settings.version" = "Version";
+"settings.documents" = "Documents";
+"settings.contact" = "Contact support";
+"settings.about.footer" = "FileHear reads your documents aloud with on-device speech synthesis. Once a document is imported, airplane mode changes nothing.";
+"settings.about.legal" = "© 2026 FileHear. Speech synthesis is provided by the iOS on-device speech engine.";
+
+/* ===== 离线自检 ===== */
+"offline.title" = "Offline self-check";
+"offline.subtitle" = "Four checks that prove nothing leaves this device";
+"offline.verified" = "Verified offline";
+"offline.lastVerified" = "Last verified: %@";
+"offline.run" = "Run self-check";
+"offline.running" = "Checking…";
+"offline.footer" = "You can also turn on airplane mode and read a document — it behaves exactly the same.";
+"offline.check.voices.title" = "On-device voices";
+"offline.check.voices.pending" = "Waiting";
+"offline.check.voices.passed" = "%d Chinese and %d English voices installed locally";
+"offline.check.voices.failed" = "Missing voices (Chinese %d, English %d). Add them in Settings → Accessibility → Spoken Content.";
+"offline.check.synthesis.title" = "Speech synthesis";
+"offline.check.synthesis.pending" = "Waiting";
+"offline.check.synthesis.passed" = "Speech engine started without any network access";
+"offline.check.synthesis.failed" = "The speech engine did not start. Check that a voice is installed.";
+"offline.check.pipeline.title" = "Document pipeline";
+"offline.check.pipeline.pending" = "Waiting";
+"offline.check.pipeline.passed" = "Sample parsed: %d sentences, %d characters";
+"offline.check.pipeline.failed" = "The document pipeline could not process the sample text.";
+"offline.check.network.title" = "Network code audit";
+"offline.check.network.pending" = "Waiting";
+"offline.check.network.passed" = "No networking APIs in the app (verified at build time)";
+"offline.check.network.failed" = "Networking code detected — this build is not fully offline.";
+"offline.check.running" = "Checking…";
+
+/* ===== 存储 ===== */
+"storage.total" = "Total used";
+"storage.documents" = "Documents";
+"storage.list" = "Imported documents";
+"storage.footer" = "Documents, extracted text and reading progress live only in this app's sandbox.";
+
+/* ===== 法律 ===== */
+"legal.privacy.title" = "Privacy Policy";
+"legal.terms.title" = "Terms of Use";
+"legal.updated" = "Last updated: 23 December 2026";
+"legal.missing" = "This document could not be loaded.";
+
+/* ===== 引导 ===== */
+"onboarding.skip" = "Skip";
+"onboarding.next" = "Continue";
+"onboarding.start" = "Start listening";
+"onboarding.page1.title" = "Airplane mode? It still works";
+"onboarding.page1.body" = "Every word is synthesized on this iPhone. No server, no account, no data plan. Turn on airplane mode and it reads exactly the same.";
+"onboarding.page2.title" = "Tap any word to start there";
+"onboarding.page2.body" = "The sentence being spoken is highlighted word by word. Tap anywhere in the text to jump there and keep going.";
+"onboarding.page3.title" = "PDF, EPUB, Word, TXT, Markdown";
+"onboarding.page3.body" = "Import from Files or share from another app. Long documents are split into chapters, so you can jump around and resume where you stopped.";

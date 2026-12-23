@@ -1,0 +1,55 @@
+name: FileHear
+options:
+  minimumXcodeGenVersion: "2.38.0"
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "18.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  FileHear:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    # 关键：XcodeGen 的 target 没有 `resources:` 字段，写在 resources: 下的资源会被
+    # 当作未知 key 静默忽略，导致 Assets.xcassets 不编译成 Assets.car、
+    # *.lproj / PrivacyInfo.xcprivacy / Legal 文本不进 bundle。
+    # 唯一正确做法：把整个 FileHear 目录放进 sources:，由 XcodeGen 按扩展名
+    # 自动分配到正确的 build phase：
+    #   .xcassets  -> actool 编译为 Assets.car（AppIcon / AccentColor）
+    #   .lproj     -> 本地化资源（en / zh-Hans）
+    #   .swift     -> 源码
+    #   .xcprivacy -> Copy Bundle Resources（隐私清单）
+    #   .txt       -> Copy Bundle Resources（法律条款 / 示例文档）
+    sources:
+      - path: FileHear
+        # Info.plist 由 INFOPLIST_FILE 交给 ProcessInfoPlistFile 处理；
+        # 显式排除，避免它同时被当成资源拷进 bundle（那会覆盖已处理过的 plist）。
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_NAME: FileHear
+        PRODUCT_BUNDLE_IDENTIFIER: com.filehear
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: FileHear/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        DEAD_CODE_STRIPPING: true
+        # 完全离线：无推送、无后台网络、无第三方 SDK。
+        # 唯一的 UIBackgroundModes 项是 audio（锁屏 / 耳机连续朗读）。
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          ENABLE_TESTABILITY: true
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"

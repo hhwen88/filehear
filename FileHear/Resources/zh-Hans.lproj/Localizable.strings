@@ -1,0 +1,199 @@
+/* FileHear — 简体中文字符串。键集合必须与 en.lproj/Localizable.strings 完全一致（CI 会校验）。 */
+
+/* ===== 通用 ===== */
+"common.cancel" = "取消";
+"common.save" = "保存";
+"common.delete" = "删除";
+"common.done" = "完成";
+"common.rename" = "重命名";
+"common.more" = "更多";
+
+"tab.library" = "书库";
+"tab.settings" = "设置";
+
+"duration.seconds" = "%d 秒";
+"duration.minutes" = "%d 分钟";
+"duration.hours" = "%d 小时";
+"duration.hoursMinutes" = "%d 小时 %d 分";
+
+"format.txt" = "TXT";
+
+"chapter.page" = "第 %d 页";
+"chapter.ordinal" = "第 %d 章";
+"chapter.continued" = "%@（续 %d）";
+"chapter.meta" = "%d 句 · %@";
+
+/* ===== 书库 ===== */
+"library.title" = "书库";
+"library.search" = "搜索文档";
+"library.import" = "导入";
+"library.sample" = "试听示例文档";
+"library.continue" = "继续收听";
+"library.continue.detail" = "读到第 %d / %d 章";
+"library.section.all" = "全部文档（%d）";
+"library.empty.title" = "还没有可以听的内容";
+"library.empty.message" = "导入 PDF、EPUB、Word、TXT 或 Markdown 文件即可。所有文字都在这台设备上朗读——不上传，不登录。";
+"library.search.empty.title" = "没有找到匹配的文档";
+"library.search.empty.message" = "换个关键词试试，或清空搜索框。";
+"library.rename.title" = "重命名文档";
+"library.rename.placeholder" = "标题";
+"library.delete.confirm.title" = "删除这篇文档？";
+"library.deleteAll" = "删除全部文档";
+"library.deleteAll.confirm" = "将从本机移除所有已导入文档及其朗读进度。";
+"library.meta.chapters" = "%d 章";
+"library.meta.characters" = "%d 字";
+"library.meta.warning" = "%d 条导入提示";
+
+/* ===== 导入 ===== */
+"import.status.copying" = "正在复制文件…";
+"import.status.parsing" = "正在提取文字…";
+"import.status.saving" = "正在准备朗读…";
+"import.success" = "已加入「%@」· %d 章";
+"import.warning.scannedPages" = "%d / %d 页没有文字层（看起来是扫描件）。朗读需要文字层，这些页已跳过。";
+"import.warning.unreadableSections" = "%d 个小节无法读取，已跳过。";
+"import.warning.emptyBlocks" = "%d 个页面或小节没有可读文字。";
+
+/* ===== 错误 ===== */
+"error.unsupportedFormat" = "不支持 %@ 格式。请使用 PDF、EPUB、DOCX、TXT 或 Markdown。";
+"error.fileTooLarge" = "文件超过 %d MB，请先拆分后再导入。";
+"error.unreadableFile" = "无法读取 %@，文件可能已损坏或被加密。";
+"error.corruptedArchive" = "文件结构已损坏（%@）。";
+"error.emptyText" = "这个文件里没有找到任何文字。";
+"error.emptyDocument" = "这篇文档没有可朗读的文字。";
+"error.zipUnsupported" = "文件内部使用了不支持的压缩方式（%@）。";
+"error.requiresOCR" = "这个 PDF 没有文字层，应该是扫描件。OCR 将在后续版本提供。";
+"error.sampleMissing" = "当前构建缺少内置示例文档。";
+
+"sample.title" = "欢迎使用离线听文档";
+
+/* ===== 阅读 ===== */
+"reader.chapterIndex" = "%d / %d";
+"reader.chapters" = "章节";
+"reader.display" = "显示";
+"reader.loadFailed.title" = "无法打开这篇文档";
+"reader.loadFailed.message" = "本机保存的副本丢失或损坏，请重新导入该文件。";
+"reader.emptyChapter.title" = "这一章没有文字";
+"reader.emptyChapter.message" = "本章没有可朗读内容，试试下一章。";
+
+/* ===== 播放 ===== */
+"player.play" = "播放";
+"player.pause" = "暂停";
+"player.previous" = "上一句";
+"player.next" = "下一句";
+"player.speed" = "语速";
+"player.speed.current" = "当前语速";
+"player.speed.footer" = "调整后从当前句开始生效。";
+"player.status" = "第 %d/%d 章 · %d/%d 段";
+"player.hint.tapPlay" = "点播放，从此处开始朗读";
+"player.panel.title" = "正在朗读";
+"player.voice" = "音色";
+"player.voice.current" = "音色";
+"player.sleep" = "定时停止";
+"player.sleep.minutes" = "%d 分钟";
+"player.sleep.chapter" = "播完本章停止";
+"player.sleep.active" = "剩余";
+"player.sleep.chapter.active" = "将在本章结束时停止";
+"player.sleep.cancel" = "关闭定时停止";
+"player.behaviour" = "播放行为";
+"player.loop" = "单句复读";
+"player.autoAdvance" = "自动接下一章";
+
+/* ===== 音色 ===== */
+"voice.automatic" = "自动选择";
+"voice.automatic.detail" = "按正文语种自动匹配中文或英文音色";
+"voice.section.chinese" = "中文音色";
+"voice.section.english" = "英文音色";
+"voice.preview" = "试听";
+"voice.preview.zh" = "这是离线朗读的试听效果，全部在设备上完成。";
+"voice.preview.en" = "This is how offline reading sounds. Everything runs on this device.";
+"voice.footer" = "所有音色均由 iOS 内置并在这台设备上合成。想听更高清的音色，可在「设置 → 辅助功能 → 朗读内容」中下载。";
+"voice.quality.premium" = "高清";
+"voice.quality.enhanced" = "增强";
+"voice.language.zhCN" = "中文（普通话）";
+"voice.language.zhTW" = "中文（台湾）";
+"voice.language.zhHK" = "中文（香港）";
+"voice.language.zh" = "中文";
+"voice.language.enUS" = "英语（美国）";
+"voice.language.enGB" = "英语（英国）";
+"voice.language.enAU" = "英语（澳大利亚）";
+"voice.language.en" = "英语";
+
+/* ===== 设置 ===== */
+"settings.title" = "设置";
+"settings.language" = "语言";
+"settings.language.system" = "跟随系统";
+"settings.language.footer" = "界面与示例文档使用的语言。默认跟随系统语言。";
+"settings.reading" = "朗读";
+"settings.reading.footer" = "语音完全在本机合成。";
+"settings.display" = "显示与无障碍";
+"settings.textsize" = "正文字号";
+"settings.textsize.standard" = "标准";
+"settings.textsize.large" = "大";
+"settings.textsize.xlarge" = "特大";
+"settings.contrast" = "高对比度";
+"settings.contrast.footer" = "纯黑底高亮白字，适合视力退化与强光环境。";
+"settings.keepAwake" = "朗读时保持屏幕常亮";
+"settings.haptics" = "触感反馈";
+"settings.autoAdvance" = "自动接下一章";
+"settings.privacy" = "离线与隐私";
+"settings.privacy.footer" = "无账号、无统计、无上传。你的文档永远不会离开这台设备。";
+"settings.offlineCheck" = "离线自检";
+"settings.offlineCheck.verified" = "已验证";
+"settings.offlineCheck.pending" = "未运行";
+"settings.storage" = "存储";
+"settings.storage.usage" = "已用空间";
+"settings.about" = "关于";
+"settings.version" = "版本";
+"settings.documents" = "文档数量";
+"settings.contact" = "联系支持";
+"settings.about.footer" = "离线听文档用端侧语音合成把文档读给你听。文档导入之后，开不开飞行模式没有任何区别。";
+"settings.about.legal" = "© 2026 FileHear。语音合成由 iOS 端侧语音引擎提供。";
+
+/* ===== 离线自检 ===== */
+"offline.title" = "离线自检";
+"offline.subtitle" = "四项检查，证明内容没有离开这台设备";
+"offline.verified" = "已验证离线可用";
+"offline.lastVerified" = "上次通过：%@";
+"offline.run" = "开始自检";
+"offline.running" = "检测中…";
+"offline.footer" = "你也可以直接打开飞行模式读一段文档——表现完全一样。";
+"offline.check.voices.title" = "端侧音色";
+"offline.check.voices.pending" = "等待检测";
+"offline.check.voices.passed" = "本机已安装 %d 个中文、%d 个英文音色";
+"offline.check.voices.failed" = "缺少音色（中文 %d 个、英文 %d 个）。请在「设置 → 辅助功能 → 朗读内容」中下载。";
+"offline.check.synthesis.title" = "语音合成";
+"offline.check.synthesis.pending" = "等待检测";
+"offline.check.synthesis.passed" = "语音引擎在无网络环境下正常启动";
+"offline.check.synthesis.failed" = "语音引擎没有启动，请确认已安装音色。";
+"offline.check.pipeline.title" = "文档处理链路";
+"offline.check.pipeline.pending" = "等待检测";
+"offline.check.pipeline.passed" = "示例解析成功：%d 句、%d 字";
+"offline.check.pipeline.failed" = "文档处理链路无法解析示例文本。";
+"offline.check.network.title" = "网络代码审计";
+"offline.check.network.pending" = "等待检测";
+"offline.check.network.passed" = "App 内不含任何网络 API（构建期已校验）";
+"offline.check.network.failed" = "检测到网络代码，当前构建并非完全离线。";
+"offline.check.running" = "检测中…";
+
+/* ===== 存储 ===== */
+"storage.total" = "已用空间";
+"storage.documents" = "文档数量";
+"storage.list" = "已导入文档";
+"storage.footer" = "文档、提取出的文字与朗读进度只保存在本 App 的沙盒内。";
+
+/* ===== 法律 ===== */
+"legal.privacy.title" = "隐私政策";
+"legal.terms.title" = "用户协议";
+"legal.updated" = "最后更新：2026 年 12 月 23 日";
+"legal.missing" = "无法加载该文档。";
+
+/* ===== 引导 ===== */
+"onboarding.skip" = "跳过";
+"onboarding.next" = "继续";
+"onboarding.start" = "开始听";
+"onboarding.page1.title" = "开飞行模式，照样能听";
+"onboarding.page1.body" = "每个字都在这台 iPhone 上合成。不需要服务器、不需要账号、不消耗流量。打开飞行模式，读出来的一模一样。";
+"onboarding.page2.title" = "点哪个字，就从哪读";
+"onboarding.page2.body" = "正在朗读的句子会逐词高亮。在正文里点一下，就从那个字开始接着读。";
+"onboarding.page3.title" = "PDF、EPUB、Word、TXT、Markdown";
+"onboarding.page3.body" = "可以从「文件」导入，也可以在别的 App 里分享过来。长文档会自动分章，方便随时跳转、随时接着听。";

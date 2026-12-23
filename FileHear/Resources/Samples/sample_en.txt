@@ -1,0 +1,21 @@
+Welcome to FileHear. This is the built-in sample document. It does not connect to the internet and it does not ask you to sign in. Every word you are about to hear is synthesized by the speech engine on this device. Use it to try playback, word-by-word highlighting and the sleep timer before you import your own files.
+
+The most important thing to know first: all processing happens locally. When you import a file, a copy is placed inside the app, the text is extracted from it, and that text is split into sentences for the speech engine. No request is ever sent to a server, which is why turning on airplane mode changes nothing about what you hear.
+
+Five formats are supported. PDF suits papers, reports and manuals, as long as the file contains a text layer. EPUB is the most common ebook format and is split along the book's own chapters. DOCX is a Word document, and its heading levels become chapters. TXT and Markdown are for notes, drafts and long articles you have written yourself.
+
+After import, long documents are split into chapters automatically. The unit is not the page number but the amount of text, so that each chapter is a comfortable listening session rather than a two-hour block. If the original book has chapter titles they are preserved; if not, chapters are numbered in reading order.
+
+While reading, the sentence being spoken is marked with a soft background, and the exact word being spoken is brightened on top of it. Both highlights come from the character ranges the speech engine actually reports, not from an estimate based on character counts, so they stay aligned when you change speed.
+
+The player bar at the bottom has four controls: previous sentence, play, next sentence, and a small speed chip. Speed runs from 0.6x to 2x and takes effect from the current sentence, so you never lose your place in the document. Tapping the title area opens the full control panel.
+
+The panel holds three things you will use often. First, voices: several system voices are available for Chinese and for English, and you can preview each one before choosing. Second, the sleep timer, which is useful at bedtime and offers fifteen, thirty, forty-five or sixty minutes, or "stop at the end of this chapter". Third, playback behaviour, including repeating a single sentence and continuing automatically into the next chapter.
+
+Reading progress is saved for you. Leave the app, switch documents, or restart the phone, and the next launch resumes at the sentence where you stopped. The library screen puts your most recent document at the top and shows a chapter-level progress bar for each one.
+
+If you prefer larger type, adjust the text size in the display options, or turn on high contrast. High contrast uses a pure black background with bright white text, which helps in low vision and in strong sunlight. You can also keep the screen awake while reading, so it does not dim during a long session.
+
+Finally, there is the offline self-check. It confirms four things in order: that Chinese and English voices are installed locally, that the speech engine starts, that the document pipeline can process this sample, and that the built binary really contains no networking code. When all four pass, the app records an "verified offline" timestamp in Settings.
+
+Once you have finished this sample, feel free to delete it and import your first real document. Enjoy listening.

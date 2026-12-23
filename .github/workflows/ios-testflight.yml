@@ -1,0 +1,586 @@
+# 离线听文档 / FileHear — GitHub Actions 打包并上传 TestFlight
+#
+# 签名方式：App Store Connect API Key 云签名。
+#   archive 阶段用 ad-hoc 签名，导出阶段由 API Key 自动创建/复用
+#   Apple Distribution 证书与描述文件，无需 .p12 / match / 手工证书。
+#
+# 需要在仓库 Settings → Secrets and variables → Actions 配置 4 个 Secret：
+#   APPLE_TEAM_ID        开发者 Team ID
+#   ASC_API_KEY_ID       App Store Connect API Key ID
+#   ASC_API_ISSUER_ID    Issuer ID
+#   ASC_API_PRIVATE_KEY  AuthKey_XXXX.p8 文件全文（包含 BEGIN / END 行）
+#
+# 流程：静态校验 → 选 Xcode → 环境自检 → xcodegen → 写版本号 →
+#       xcodebuild archive → 校验 archive 的 SDK → exportArchive →
+#       校验 IPA（Bundle ID / 分发签名 / SDK 版本 / Assets.car / 图标 /
+#       启动页 / 双语资源）→ altool 上传 TestFlight。
+#
+# SDK 要求（Apple 90725）：Apple 自 2027-04 起，上传到 App Store Connect 或
+# 提交分发的 iOS/iPadOS App 必须用 iOS 27 SDK 或更高版本（Xcode 27+）构建。
+# 本工作流三道闸门保证这一点，任何一道不满足都直接失败、不会白传一次：
+#   1. 选 Xcode 时枚举 /Applications/Xcode*.app，逐个读 iphoneos SDK 版本，
+#      只接受主版本 ≥ 27（阈值见 job env 的 MIN_SDK_MAJOR），选不到即失败；
+#      并用 DEVELOPER_DIR 注入后续所有步骤，不依赖 sudo xcode-select。
+#   2. archive 之后读产物 Info.plist 的 DTSDKName / DTPlatformVersion 复核。
+#   3. 导出 IPA 之后再复核一次 IPA 内的同一组键，然后才允许 altool 上传。
+# iOS 26 SDK 起要求 App 采用 UIScene 生命周期；本项目使用 SwiftUI App
+# 并在 Info.plist 中声明 UIApplicationSceneManifest，已满足。
+# 注意：deploymentTarget iOS 18.0 是最低可运行系统版本，与"用哪个 SDK 构建"无关。
+#
+# 两个作业：
+#   preflight  跑在 ubuntu-latest，只查 4 个 Secret / 关键文件 / 目标 runner 标签，失败不影响 build；
+#   build      跑在 macOS 构建机（runs-on = 输入 runner_label，默认 xcode-27），负责打包上传。
+# 作业在「Set up job」阶段就失败、没有任何步骤日志时，99% 是 runner 标签在本仓库不存在：
+#   Settings → Actions → Runners 里确认该标签可用，或重跑时把 runner_label 改成实际标签。
+name: iOS TestFlight Build & Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      market_version:
+        description: '市场版本 CFBundleShortVersionString（首次打包填 1.0.0；后续必须高于已上传版本）'
+        required: true
+        default: '1.0.0'
+      build_number:
+        description: '构建号 CFBundleVersion（每次上传必须递增）'
+        required: true
+        default: '1'
+      export_method:
+        description: '导出方式（Xcode 26 起旧名 app-store 改为 app-store-connect）'
+        required: true
+        default: 'app-store-connect'
+        type: choice
+        options:
+          - app-store-connect
+          - release-testing
+          - debugging
+      upload_testflight:
+        description: '构建后自动上传 TestFlight'
+        required: false
+        default: true
+        type: boolean
+      runner_label:
+        description: '构建机标签（留空用 xcode-27；若作业在 Set up job 阶段报 No runner matching the specified labels，改成你仓库里实际存在的标签）'
+        required: false
+        default: 'xcode-27'
+
+jobs:
+  # 这个作业跑在 GitHub 托管机上，只做「不依赖 macOS runner」的预检。
+  # 它的作用是分开两类失败：本作业通过而 build 在 Set up job 就挂 → runner 标签问题；
+  # 本作业就挂 → Secret / 文件 / YAML 问题。失败不影响 build（continue-on-error）。
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+      KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+      RUNNER_LABEL: ${{ github.event.inputs.runner_label || 'xcode-27' }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 预检（Secret / 关键文件 / 目标 runner 标签）
+        run: |
+          set -uo pipefail
+          echo "构建作业将使用 runs-on: ${RUNNER_LABEL}"
+          ok=1
+          for pair in "APPLE_TEAM_ID:TEAM_ID" "ASC_API_KEY_ID:KEY_ID" "ASC_API_ISSUER_ID:ISSUER_ID"; do
+            sec="${pair%%:*}"; var="${pair##*:}"
+            if [ -z "${!var:-}" ]; then
+              echo "::error::缺少 Secret ${sec}（Settings → Secrets and variables → Actions）"
+              ok=0
+            fi
+          done
+          if ! printf '%s' "${KEY_PLAIN:-}" | grep -q "BEGIN PRIVATE KEY"; then
+            echo "::error::ASC_API_PRIVATE_KEY 不是 .p8 全文（需包含 BEGIN PRIVATE KEY 与 END PRIVATE KEY）"
+            ok=0
+          fi
+          for f in project.yml FileHear/Info.plist FileHear/PrivacyInfo.xcprivacy \
+                   .github/scripts/validate.sh Scripts/check_localization.py; do
+            if [ ! -f "$f" ]; then
+              echo "::error::缺少文件 ${f}（docs/ 与 README.md 本来就不入库，缺失属正常）"
+              ok=0
+            fi
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::预检未通过。Secret 需要建在本仓库：https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions/new"
+            echo "::error::（左侧 Secrets and variables → Actions →「Secrets」标签页，不是 Variables）"
+            exit 1
+          fi
+          echo "✅ 预检通过：4 个 Secret 齐备、关键文件存在"
+          echo "提示：若 build 作业在「Set up job」阶段报 No runner matching the specified labels: ${RUNNER_LABEL}，"
+          echo "      说明该标签在本仓库没有可用 runner —— 到 Settings → Actions → Runners 查看，"
+          echo "      或重新 Run workflow 把 runner_label 填成实际存在的标签。"
+
+  build:
+    runs-on: ${{ github.event.inputs.runner_label || 'xcode-27' }}
+    timeout-minutes: 90
+
+    env:
+      APP_ID: com.filehear
+      SCHEME: FileHear
+      PROJECT: FileHear.xcodeproj
+      # Apple 自 2027-04 起：上传/提交 App Store 必须用 iOS 27 SDK（Xcode 27+）。
+      # 这里是唯一一处阈值，未来提到 28 只改这一行。
+      MIN_SDK_MAJOR: 27
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 环境自检（Secret 缺失或格式不对立即失败）
+        env:
+          KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+        run: |
+          set -uo pipefail
+          # 真设过的 Secret 在日志里显示为 ***，空白就是没读到。
+          echo "Team ID=[${TEAM_ID:-}]  Key ID=[${KEY_ID:-}]  Issuer ID=[${ISSUER_ID:-}]"
+          miss=0
+          [ -n "${TEAM_ID:-}" ] || { echo "::error::缺少 Secret APPLE_TEAM_ID"; miss=1; }
+          [ -n "${KEY_ID:-}" ] || { echo "::error::缺少 Secret ASC_API_KEY_ID"; miss=1; }
+          [ -n "${ISSUER_ID:-}" ] || { echo "::error::缺少 Secret ASC_API_ISSUER_ID"; miss=1; }
+          [ -n "${KEY_PLAIN:-}" ] || { echo "::error::缺少 Secret ASC_API_PRIVATE_KEY"; miss=1; }
+          if [ "$miss" -ne 0 ]; then
+            echo "::error::本仓库（${GITHUB_REPOSITORY}）里没有这 4 个 Secret。直接打开这一页新建："
+            echo "::error::https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions/new"
+            echo "::error::注意要点开左侧「Secrets and variables → Actions」并停在「Secrets」标签页（不是 Variables 页）。"
+            echo "::error::别的仓库（例如 chirography）配过的 Secret 不会跨仓库共享，必须在本仓库再建一次。"
+            echo "::error::若你把它们建在 Environment secrets 里，必须在本工作流 job 上声明 environment: <环境名> 才读得到。"
+            exit 1
+          fi
+          bad=0
+          # 去掉粘贴时带进来的空白/换行（否则 10 位校验会因长度 11 误判，也会污染 p8）
+          TEAM_ID=$(printf '%s' "$TEAM_ID" | tr -d '[:space:]')
+          KEY_ID=$(printf '%s' "$KEY_ID" | tr -d '[:space:]')
+          ISSUER_ID=$(printf '%s' "$ISSUER_ID" | tr -d '[:space:]')
+          { echo "TEAM_ID=$TEAM_ID"; echo "KEY_ID=$KEY_ID"; echo "ISSUER_ID=$ISSUER_ID"; } >> "$GITHUB_ENV"
+          printf '%s' "$TEAM_ID" | grep -qE '^[A-Za-z0-9]{10}$' \
+            || { echo "::error::APPLE_TEAM_ID 应为 10 位字母数字，当前长度 ${#TEAM_ID}"; bad=1; }
+          printf '%s' "$KEY_ID" | grep -qE '^[A-Za-z0-9]{10}$' \
+            || { echo "::error::ASC_API_KEY_ID 应为 10 位字母数字，当前长度 ${#KEY_ID}"; bad=1; }
+          printf '%s' "$ISSUER_ID" | grep -qiE '^[0-9a-f-]{36}$' \
+            || { echo "::error::ASC_API_ISSUER_ID 应为 UUID 形式（8-4-4-4-12），当前长度 ${#ISSUER_ID}"; bad=1; }
+          printf '%s' "$KEY_PLAIN" | grep -q "BEGIN PRIVATE KEY" \
+            || { echo "::error::ASC_API_PRIVATE_KEY 缺少 BEGIN PRIVATE KEY 行（应为 .p8 文件全文）"; bad=1; }
+          printf '%s' "$KEY_PLAIN" | grep -q "END PRIVATE KEY" \
+            || { echo "::error::ASC_API_PRIVATE_KEY 缺少 END PRIVATE KEY 行（粘贴时被截断）"; bad=1; }
+          if [ "$bad" -ne 0 ]; then
+            exit 1
+          fi
+          echo "✅ 4 个 Secret 均已注入且格式正确（Team ID / Key ID / Issuer ID / .p8 私钥）"
+
+      - name: 静态校验（资源/strings/plist/离线红线/图标）
+        run: bash .github/scripts/validate.sh
+
+      - name: 选择 Xcode 并校验 iOS SDK（必须 ≥ 27）
+        run: |
+          set -euo pipefail
+          MIN="${MIN_SDK_MAJOR}"
+          echo "要求：iOS SDK 主版本 ≥ ${MIN}（Apple 2027-04 起强制 iOS 27 SDK / Xcode 27+）"
+          echo "--- runner 上可用 Xcode 与 SDK 清单 ---"
+          BEST=""
+          BEST_SDK=""
+          BEST_KEY=-1
+          BEST_RC=1
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] || continue
+            NAME="$(basename "$app")"
+            case "$NAME" in
+              *beta*|*Beta*|*BETA*)
+                echo "  ${NAME}：beta 版，App Store Connect 不接受 beta 构建，跳过"
+                continue
+                ;;
+            esac
+            VER="$(DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -version 2>/dev/null | head -1 | awk '{print $2}' || true)"
+            SDKV="$(DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo 0)"
+            IFS=. read -r V1 V2 V3 <<< "${SDKV}"
+            MAJ=${V1:-0}; MN=${V2:-0}; PT=${V3:-0}
+            case "$MAJ" in ''|*[!0-9]*) MAJ=0 ;; esac
+            case "$MN" in ''|*[!0-9]*) MN=0 ;; esac
+            case "$PT" in ''|*[!0-9]*) PT=0 ;; esac
+            VKEY=$(( 10#$MAJ * 1000000 + 10#$MN * 1000 + 10#$PT ))
+            IS_RC=0
+            TAG=""
+            case "$NAME" in *RC*|*Release_Candidate*|*release_candidate*) IS_RC=1; TAG=" / RC" ;; esac
+            echo "  ${NAME}：Xcode ${VER:-?} / iOS SDK ${SDKV}${TAG}"
+            if [ "$MAJ" -lt "$MIN" ]; then
+              continue
+            fi
+            # 选 SDK 版本最高的（27.3 优于 27.0）；同版本优先正式版（非 RC）
+            if [ "$BEST_KEY" -lt 0 ] || [ "$VKEY" -gt "$BEST_KEY" ]; then
+              BEST="$app"
+              BEST_SDK="$SDKV"
+              BEST_KEY="$VKEY"
+              BEST_RC="$IS_RC"
+            elif [ "$VKEY" -eq "$BEST_KEY" ] && [ "$BEST_RC" -eq 1 ] && [ "$IS_RC" -eq 0 ]; then
+              BEST="$app"
+              BEST_SDK="$SDKV"
+              BEST_RC=0
+            fi
+          done
+          if [ -z "$BEST" ]; then
+            echo "::error::runner 上没有正式版 Xcode（iOS SDK ≥ ${MIN}）。请把 xcode-27 这台机器上的 Xcode 升级到 27+ 正式版；否则 2027-04 之后 Apple 会以 90725 拒收。"
+            exit 1
+          fi
+          # 优先用 DEVELOPER_DIR 指定工具链：即使 runner 不允许 sudo xcode-select，也能保证用的是 27。
+          export DEVELOPER_DIR="$BEST/Contents/Developer"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          echo "SELECTED_XCODE=$BEST" >> "$GITHUB_ENV"
+          echo "SELECTED_SDK=$BEST_SDK" >> "$GITHUB_ENV"
+          # -n：绝不因等待 sudo 密码而挂住（自建 runner 无 tty 时 sudo 可能久等）
+          sudo -n xcode-select -s "$DEVELOPER_DIR" 2>/dev/null \
+            || echo "::warning::xcode-select 切换失败（通常是无免密 sudo），已改用 DEVELOPER_DIR 指定工具链，不影响构建"
+          # 注意：${VAR} 必须带花括号——$BEST（ 这种紧跟全角字符的写法会被 bash
+          # 把多字节字符的首字节吞进变量名，报 "unbound variable"。
+          echo "已选用：${BEST}（iOS SDK ${BEST_SDK}）"
+          xcodebuild -version
+          echo "ios SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "ios SDK path: $(xcrun --sdk iphoneos --show-sdk-path)"
+          XCODE_MAJOR=$(xcodebuild -version | awk 'NR==1 {split($2,a,"."); print a[1]}')
+          case "$XCODE_MAJOR" in ''|*[!0-9]*) echo "::error::无法解析 Xcode 版本：${XCODE_MAJOR}"; exit 1 ;; esac
+          if [ "$XCODE_MAJOR" -lt "$MIN" ]; then
+            echo "::error::所选 Xcode 主版本 ${XCODE_MAJOR} 低于 ${MIN}"
+            exit 1
+          fi
+          echo "✅ Xcode ${XCODE_MAJOR} / iOS SDK ${BEST_SDK} 满足 2027-04 上架要求"
+
+      - name: 安装 XcodeGen
+        run: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          if command -v xcodegen >/dev/null 2>&1; then
+            echo "已预装 xcodegen，跳过 brew"
+          else
+            brew install xcodegen || { echo "brew 首次失败，15 秒后重试"; sleep 15; brew install xcodegen; }
+          fi
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          PBX="${PROJECT}/project.pbxproj"
+          # XcodeGen 没有 target 级 resources: 字段；必须确认资源真的进了工程，
+          # 否则 Assets.xcassets 不编译为 Assets.car、双语资源/法律文本/示例不进 bundle。
+          #
+          # 注意：XcodeGen 把整个 Assets.xcassets 当作**一个**文件引用，pbxproj 里
+          # 不会出现 AppIcon.appiconset / icon-1024.png（那是资产目录内部结构），
+          # 所以这两个只能用 Assets.car + CFBundleIconName 在 IPA 上验，不能在这里 grep。
+          if ! grep -q "Assets.xcassets" "$PBX"; then
+            echo "::error::生成的工程未引用 Assets.xcassets（检查 project.yml 的 sources 是否包含整个 FileHear 目录）"
+            exit 1
+          fi
+          # 其余资源用「警告」而非直接失败：真出问题时，后面 IPA 内资源校验会硬失败并给出明确缺失项，
+          # 这里只提示，避免路径写法差异（如资源被折叠成 PBXVariantGroup 的子项）误杀构建。
+          for token in zh-Hans.lproj en.lproj legal_privacy_zh.txt sample_zh.txt PrivacyInfo.xcprivacy; do
+            if grep -q "$token" "$PBX"; then
+              echo "  OK 工程含 ${token}"
+            else
+              echo "::warning::生成的工程里没看到 ${token}；若 IPA 校验报缺失，请检查 project.yml sources"
+            fi
+          done
+          echo "✅ 工程已引用 Assets.xcassets（图标由 IPA 内 Assets.car + CFBundleIconName 复核）"
+
+      - name: 写入版本号
+        run: |
+          set -euo pipefail
+          agvtool new-marketing-version "${{ inputs.market_version }}"
+          agvtool new-version -all "${{ inputs.build_number }}"
+          echo "--- 版本号确认 ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" FileHear/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" FileHear/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" FileHear/Info.plist
+
+      - name: 写入 App Store Connect API Key（云签名）
+        env:
+          KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEY_PLAIN:-}" ]; then
+            echo "::error::缺少 Secret ASC_API_PRIVATE_KEY"; exit 1
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          DEST="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf '%s\n' "$KEY_PLAIN" | tr -d '\r' > "$DEST"
+          chmod 600 "$DEST"
+          if ! grep -q "BEGIN PRIVATE KEY" "$DEST"; then
+            echo "::error::ASC_API_PRIVATE_KEY 内容不是有效的 .p8 私钥"
+            exit 1
+          fi
+          echo "签名密钥已就位（云签名模式）"
+
+      - name: 组装签名参数
+        run: |
+          set -euo pipefail
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf 'SIGN_ARGS="%s %s %s %s %s %s %s"\n' \
+            "-allowProvisioningUpdates" \
+            "-authenticationKeyPath" "$KEY_PATH" \
+            "-authenticationKeyID" "$KEY_ID" \
+            "-authenticationKeyIssuerID" "$ISSUER_ID" \
+            > "$RUNNER_TEMP/sign.env"
+          test -f "$KEY_PATH" || { echo "::error::云签名密钥文件不存在"; exit 1; }
+
+      - name: Archive
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/sign.env"
+          mkdir -p build
+          LOG=build/archive.log
+          if ! xcodebuild -quiet -project "$PROJECT" -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/FileHear.xcarchive \
+            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY=- \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            $SIGN_ARGS \
+            archive 2>&1 | tee "$LOG"; then
+            echo "===== 编译错误（前 80 行）====="
+            grep -nE "error:|warning: .*(is deprecated|will be)" "$LOG" | head -80 || true
+            echo "===== 编译器异常 ====="
+            grep -niE "SIGSEGV|signal|abort trap|internal error|please submit a bug" "$LOG" | head -20 || true
+            exit 1
+          fi
+
+      - name: 校验 archive 产物的 SDK（防止用低版本 SDK 构建后上传才被 90725 拒收）
+        run: |
+          set -euo pipefail
+          MIN="${MIN_SDK_MAJOR}"
+          APP="build/FileHear.xcarchive/Products/Applications/FileHear.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::找不到 archive 产物：$APP"
+            exit 1
+          fi
+          PLIST="$APP/Info.plist"
+          DTSDK="$(/usr/libexec/PlistBuddy -c "Print :DTSDKName" "$PLIST" 2>/dev/null || true)"
+          PLATFORM="$(/usr/libexec/PlistBuddy -c "Print :DTPlatformVersion" "$PLIST" 2>/dev/null || true)"
+          DTXCODE="$(/usr/libexec/PlistBuddy -c "Print :DTXcode" "$PLIST" 2>/dev/null || true)"
+          echo "DTSDKName=${DTSDK:-<无>}  DTPlatformVersion=${PLATFORM:-<无>}  DTXcode=${DTXCODE:-<无>}"
+
+          VERSION_STR="$PLATFORM"
+          [ -n "$VERSION_STR" ] || VERSION_STR="$(printf '%s' "$DTSDK" | sed 's/[^0-9.]//g')"
+          if [ -z "$VERSION_STR" ]; then
+            echo "::error::产物里读不到 SDK 版本（DTSDKName / DTPlatformVersion 均为空）"
+            exit 1
+          fi
+          MAJ="${VERSION_STR%%.*}"
+          case "$MAJ" in ''|*[!0-9]*) echo "::error::无法解析 SDK 版本：$VERSION_STR"; exit 1 ;; esac
+          if [ "$MAJ" -lt "$MIN" ]; then
+            echo "::error::产物用 iOS ${VERSION_STR} SDK 构建，低于要求的 ${MIN}.0（Apple 错误码 90725）"
+            exit 1
+          fi
+          echo "✅ 产物 SDK = iOS ${VERSION_STR}，满足 ≥ ${MIN}.0"
+
+      - name: 失败时上传完整构建日志
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-log-${{ inputs.market_version }}-${{ inputs.build_number }}
+          path: build/archive.log
+          retention-days: 3
+
+      - name: 导出 IPA
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/sign.env"
+          mkdir -p build
+          METHOD="${{ inputs.export_method }}"
+          case "$METHOD" in
+            app-store)   METHOD=app-store-connect ;;
+            ad-hoc)      METHOD=release-testing ;;
+            development) METHOD=debugging ;;
+          esac
+          echo "导出方式：$METHOD"
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>method</key>\n\t<string>%s</string>\n\t<key>teamID</key>\n\t<string>%s</string>\n</dict>\n</plist>\n' "$METHOD" "$TEAM_ID" > build/exportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath build/FileHear.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/exportOptions.plist \
+            $SIGN_ARGS
+
+      - name: 校验 IPA 分发签名与 Bundle ID
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          if [ "$BID" != "$APP_ID" ]; then
+            echo "::error::Bundle ID 不匹配：期望 ${APP_ID}，实际 ${BID}"
+            exit 1
+          fi
+          if [ ! -f "$APP/embedded.mobileprovision" ]; then
+            echo "::error::没有 embedded.mobileprovision，签名不完整"
+            exit 1
+          fi
+          codesign -dvvv "$APP" 2>&1 | grep -E "Authority=|Identifier=|TeamIdentifier=" || true
+          if ! codesign -dvvv "$APP" 2>&1 | grep -q "Apple Distribution"; then
+            echo "::error::未检测到 Apple Distribution 签名"
+            exit 1
+          fi
+          echo "✅ Bundle ID ${BID}，Apple Distribution 签名校验通过"
+
+      - name: 校验 IPA 图标与启动页配置
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true)
+          if [ "$ICON_NAME" != "AppIcon" ]; then
+            echo "::error::产物 Info.plist 缺少 CFBundleIconName=AppIcon，实际：${ICON_NAME:-空}"
+            exit 1
+          fi
+
+          if [ ! -f "$APP/Assets.car" ]; then
+            echo "::error::产物缺少 Assets.car，Assets.xcassets 未被编译（检查 project.yml sources）"
+            exit 1
+          fi
+
+          if /usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "::error::产物仍有 UILaunchStoryboardName，可能触发 TestFlight 90476"
+            exit 1
+          fi
+          if ! /usr/libexec/PlistBuddy -c "Print :UILaunchScreen" "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "::error::产物缺少 UILaunchScreen 配置"
+            exit 1
+          fi
+          echo "✅ 产物包含 Assets.car / CFBundleIconName / UILaunchScreen"
+
+      - name: 校验 IPA 的 SDK 版本（Apple 90725）
+        run: |
+          set -euo pipefail
+          MIN="${MIN_SDK_MAJOR}"
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+          PLIST="$APP/Info.plist"
+          DTSDK="$(/usr/libexec/PlistBuddy -c "Print :DTSDKName" "$PLIST" 2>/dev/null || true)"
+          PLATFORM="$(/usr/libexec/PlistBuddy -c "Print :DTPlatformVersion" "$PLIST" 2>/dev/null || true)"
+          echo "DTSDKName=${DTSDK:-<无>}  DTPlatformVersion=${PLATFORM:-<无>}"
+          VERSION_STR="$PLATFORM"
+          [ -n "$VERSION_STR" ] || VERSION_STR="$(printf '%s' "$DTSDK" | sed 's/[^0-9.]//g')"
+          if [ -z "$VERSION_STR" ]; then
+            echo "::error::IPA 内读不到 SDK 版本"
+            exit 1
+          fi
+          MAJ="${VERSION_STR%%.*}"
+          case "$MAJ" in ''|*[!0-9]*) echo "::error::无法解析 SDK 版本：$VERSION_STR"; exit 1 ;; esac
+          if [ "$MAJ" -lt "$MIN" ]; then
+            echo "::error::待上传的 IPA 用 iOS ${VERSION_STR} SDK 构建，低于 ${MIN}.0，上传后会被 Apple 以 90725 拒收"
+            exit 1
+          fi
+          echo "✅ 待上传 IPA 的 SDK = iOS ${VERSION_STR}（≥ ${MIN}.0）"
+
+      - name: 校验 IPA 内的双语资源与示例文档
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+
+          for rel in \
+            "en.lproj/Localizable.strings" \
+            "zh-Hans.lproj/Localizable.strings" \
+            "en.lproj/InfoPlist.strings" \
+            "zh-Hans.lproj/InfoPlist.strings" \
+            "legal_privacy_zh.txt" \
+            "legal_privacy_en.txt" \
+            "legal_terms_zh.txt" \
+            "legal_terms_en.txt" \
+            "sample_zh.txt" \
+            "sample_en.txt" \
+            "PrivacyInfo.xcprivacy"
+          do
+            if [ ! -f "$APP/$rel" ]; then
+              echo "::error::IPA 内缺少 ${rel}"
+              exit 1
+            fi
+          done
+
+          ZH_NAME=$(plutil -p "$APP/zh-Hans.lproj/InfoPlist.strings" 2>/dev/null | tr -d '\n' || true)
+          if ! echo "$ZH_NAME" | grep -q "离线听文档"; then
+            echo "::error::中文显示名缺失（zh-Hans InfoPlist.strings 应包含 离线听文档）"
+            exit 1
+          fi
+          echo "✅ IPA 内含双语字符串、法律文本、示例文档与隐私清单，中文显示名正确"
+
+      # 这一步只是把 IPA 留一份供下载，真正的交付是下面的 altool 上传 TestFlight。
+      # artifact 配额满时若让它失败，会连带阻断 TestFlight 上传，故必须降级为警告。
+      - name: 上传 IPA 为构建产物
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileHear-iOS-${{ inputs.market_version }}-${{ inputs.build_number }}
+          path: build/export/*.ipa
+          retention-days: 5
+
+      - name: 上传到 TestFlight
+        if: ${{ inputs.upload_testflight }}
+        env:
+          KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          DEST="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf '%s\n' "$KEY_PLAIN" | tr -d '\r' > "$DEST"
+          chmod 600 "$DEST"
+          IPA=$(ls build/export/*.ipa | head -1)
+
+          # Xcode 27+ 可能不再随包提供 altool；此时退到 xcodebuild 自带的
+          # destination=upload（同一条云签名链路直接上传），避免因工具缺失卡死。
+          if ! xcrun --find altool >/dev/null 2>&1; then
+            echo "::warning::当前 Xcode 不含 altool，改用 xcodebuild -exportArchive destination=upload"
+            source "$RUNNER_TEMP/sign.env"
+            mkdir -p build/upload
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="UTF-8"?>' \
+              '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+              '<plist version="1.0"><dict>' \
+              '<key>method</key><string>app-store-connect</string>' \
+              '<key>destination</key><string>upload</string>' \
+              "<key>teamID</key><string>${TEAM_ID}</string>" \
+              '<key>uploadSymbols</key><true/>' \
+              '</dict></plist>' > build/uploadOptions.plist
+            xcodebuild -exportArchive \
+              -archivePath build/FileHear.xcarchive \
+              -exportPath build/upload \
+              -exportOptionsPlist build/uploadOptions.plist \
+              $SIGN_ARGS
+            echo "✅ 已通过 xcodebuild destination=upload 提交 App Store Connect"
+            exit 0
+          fi
+
+          set +e
+          OUT=$(xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::altool 退出码非 0（${RC}），TestFlight 上传失败"
+            exit 1
+          fi
+          if echo "$OUT" | grep -Eqi "UPLOAD FAILED|Failed to upload|Validation failed|STATE_ERROR"; then
+            echo "::error::altool 报告上传失败"
+            exit 1
+          fi
+          if ! echo "$OUT" | grep -q "UPLOAD SUCCEEDED"; then
+            echo "::error::未出现成功标志 UPLOAD SUCCEEDED，按失败处理"
+            exit 1
+          fi
+          echo "✅ 已提交 TestFlight，处理通常需要 5-15 分钟"

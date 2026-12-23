@@ -1,0 +1,46 @@
+# Xcode / 构建产物
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.xcarchive
+*.dSYM.zip
+
+# ===== 涉密 / 内部文档（严禁上传 GitHub）=====
+# docs/ 内含产品需求文档、商业计划与竞品分析，只保留在本地。
+docs/
+docs/**
+# README.md 属于本地开发说明，同样不上传。
+README.md
+*.doc
+*.docx
+*.pages
+*.numbers
+*.xls
+*.xlsx
+*.key
+*.ppt
+*.pptx
+# 注意：FileHear/Resources/Legal/*.txt（隐私政策 / 用户协议）与
+# FileHear/Resources/Samples/*.txt（示例文档）是运行时资源，必须随源码上传，
+# 因此这里不能写全局 *.txt 忽略。
+
+# fastlane（如后续引入）
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# 本地临时文件
+*.log
+tmp/

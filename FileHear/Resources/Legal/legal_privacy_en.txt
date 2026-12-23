@@ -1,0 +1,52 @@
+FileHear — Privacy Policy
+Last updated: 23 December 2026
+
+1. Summary
+
+FileHear (Chinese name: 离线听文档) reads your documents aloud using speech synthesis that runs entirely on your device. The app has no account system, no analytics, no advertising, and no server. Nothing you import is uploaded anywhere, and the app does not contain networking code.
+
+2. What we collect
+
+Nothing. We do not collect, transmit, sell or share personal data.
+
+Specifically, the app does not collect:
+- the documents you import, or any text extracted from them;
+- your reading position, listening history or playback settings;
+- device identifiers, advertising identifiers, crash logs or usage statistics;
+- location, contacts, photos, microphone or camera data.
+
+3. Where your data lives
+
+Documents you import, the text extracted from them, and your reading progress are stored only inside the app's own sandbox on your device. Uninstalling the app deletes all of it. iOS may include app data in an encrypted device backup if you have iCloud Backup or a computer backup enabled — that backup is controlled by you and by Apple, not by us.
+
+4. Network access
+
+The app performs no network requests. It contains no HTTP client, no web view and no third-party networking library. Speech synthesis is performed by the iOS on-device speech engine (AVSpeechSynthesizer). Airplane mode has no effect on the app's behaviour.
+
+5. Sandbox audio playback
+
+To keep reading while the screen is locked or while you use another app, FileHear uses the iOS audio background mode. The audio it plays is synthesised locally from your own document; no stream is received from the internet.
+
+6. Purchases
+
+FileHear is sold as a one-time purchase on the App Store at USD 8.99 (or the local equivalent). The purchase is processed by Apple. We never see your name, payment method or billing address. Apple's handling of that transaction is described in Apple's Privacy Policy.
+
+7. Children
+
+The app does not collect data from anyone, including children under 13. Content read aloud is whatever the user imports.
+
+8. Third parties
+
+The app includes no third-party SDKs, no advertising networks, no analytics frameworks and no crash-reporting services. Apple system frameworks (Speech, AVFoundation, PDFKit, UIKit, SwiftUI) are used under the iOS platform terms.
+
+9. Your choices
+
+You can delete any document, or all documents, inside the app. Uninstalling the app removes all locally stored data immediately.
+
+10. Changes
+
+If a future version ever changes any of the above — for example by adding an optional online voice — this policy will be updated before that version ships, and the change will be described in the release notes.
+
+11. Contact
+
+Questions about this policy: support@filehear.com

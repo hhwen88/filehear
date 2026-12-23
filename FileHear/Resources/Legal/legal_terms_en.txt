@@ -1,0 +1,53 @@
+FileHear — Terms of Use
+Last updated: 23 December 2026
+
+1. The app
+
+FileHear (Chinese name: 离线听文档) is an iOS application that converts documents you already own into spoken audio using on-device speech synthesis. It is sold as a one-time purchase on the App Store.
+
+2. Licence
+
+Your purchase grants you a non-exclusive, non-transferable licence to use FileHear on Apple devices associated with your Apple Account, under Apple's standard Licensed Application End User Licence Agreement (the "Apple EULA"), which applies in addition to these terms. Where these terms and the Apple EULA conflict, the Apple EULA prevails.
+
+3. What you may import
+
+You may import documents that you own or are otherwise entitled to use. FileHear extracts text and reads it aloud locally. It does not circumvent copy protection: DRM-protected EPUB files and PDFs without a text layer are not supported and are reported as such.
+
+4. What the app does not do
+
+- It does not provide the documents themselves. You must supply your own files.
+- It does not convert scanned images to text. OCR is not included in this version.
+- It does not guarantee that every layout, table or footnote is read in a natural order; complex documents may be read in a simplified sequence.
+- It does not provide medical, legal or financial advice. Content is read exactly as supplied by your file.
+
+5. Speech synthesis
+
+Spoken output is produced by the iOS on-device speech engine using voices installed on your device. Voice availability, accent and pronunciation quality therefore depend on iOS and on the voices you have downloaded. FileHear does not supply or license third-party voices.
+
+6. Price and refunds
+
+The price is displayed on the App Store at the time of purchase (USD 8.99 or local equivalent). All purchases, restorations and refunds are handled by Apple. Refund requests must be made to Apple; we cannot issue refunds directly.
+
+7. Updates
+
+We may release updates that fix defects, improve parsing or add features. We are not obliged to add any specific feature, and features described in marketing material may vary by iOS version and device.
+
+8. Disclaimer of warranty
+
+To the maximum extent permitted by law, the app is provided "as is" without warranties of any kind, express or implied, including fitness for a particular purpose. We do not warrant that the app will be error-free or that every document will parse perfectly.
+
+9. Limitation of liability
+
+To the maximum extent permitted by law, our total liability arising from the use of the app is limited to the amount you paid for it. We are not liable for indirect or consequential loss, including lost data. You are responsible for keeping backups of the original files you import.
+
+10. Privacy
+
+See the Privacy Policy. In short: the app collects nothing and uploads nothing.
+
+11. Termination
+
+These terms apply for as long as you use the app. You may stop using it at any time by deleting it; deleting the app also removes all locally stored documents.
+
+12. Contact
+
+support@filehear.com

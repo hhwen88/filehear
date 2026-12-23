@@ -1,0 +1,372 @@
+import Foundation
+import SwiftUI
+
+// MARK: - 提示消息
+
+struct BannerMessage: Identifiable, Equatable {
+    let id = UUID()
+    var text: String
+    var isError: Bool
+
+    static func success(_ text: String) -> BannerMessage {
+        BannerMessage(text: text, isError: false)
+    }
+
+    static func failure(_ text: String) -> BannerMessage {
+        BannerMessage(text: text, isError: true)
+    }
+}
+
+// MARK: - 索引文件
+
+private struct LibraryIndex: Codable {
+    var documents: [FHDocumentSummary] = []
+    var progress: [String: FHProgress] = [:]
+}
+
+// MARK: - 书库
+
+/// 书库存储层。
+///
+/// 目录结构（全部在 App 沙盒 Application Support 内，不上传、不同步）：
+/// ```
+/// FileHear/
+///   library.json          # 摘要 + 阅读进度（体积很小，启动时同步加载）
+///   docs/<id>.json        # 单文档正文（章节 + 句级分段），按需懒加载
+///   files/<id>.<ext>      # 用户导入的原始文件副本
+/// ```
+/// 之所以不把正文塞进 library.json：一本 200 页 PDF 的正文有几百 KB，
+/// 十本书一起加载会让冷启动明显变慢。
+@MainActor
+final class LibraryStore: ObservableObject {
+    static let shared = LibraryStore()
+
+    @Published private(set) var documents: [FHDocumentSummary] = []
+    @Published private(set) var progress: [String: FHProgress] = [:]
+    @Published private(set) var isImporting = false
+    @Published private(set) var importStatus: String = ""
+    @Published private(set) var importFraction: Double = 0
+    @Published private(set) var storageBytes: Int64 = 0
+    @Published var banner: BannerMessage?
+
+    private var cache: [String: FHDocument] = [:]
+    private var cacheOrder: [String] = []
+    private let cacheLimit = 3
+
+    private let indexEncoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }()
+
+    private let indexDecoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+
+    private init() {
+        Self.ensureDirectories()
+        loadIndex()
+        refreshStorage()
+    }
+
+    // MARK: 路径
+
+    static var rootURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("FileHear", isDirectory: true)
+    }
+
+    static var docsURL: URL {
+        rootURL.appendingPathComponent("docs", isDirectory: true)
+    }
+
+    static var filesURL: URL {
+        rootURL.appendingPathComponent("files", isDirectory: true)
+    }
+
+    static var indexURL: URL {
+        rootURL.appendingPathComponent("library.json")
+    }
+
+    private static func ensureDirectories() {
+        let manager = FileManager.default
+        for url in [rootURL, docsURL, filesURL] {
+            if !manager.fileExists(atPath: url.path) {
+                try? manager.createDirectory(at: url, withIntermediateDirectories: true)
+            }
+        }
+    }
+
+    private func documentFileURL(_ id: String) -> URL {
+        Self.docsURL.appendingPathComponent("\(id).json")
+    }
+
+    // MARK: 索引读写
+
+    private func loadIndex() {
+        guard let data = try? Data(contentsOf: Self.indexURL) else { return }
+        guard let index = try? indexDecoder.decode(LibraryIndex.self, from: data) else { return }
+        documents = index.documents.sorted { $0.createdAt > $1.createdAt }
+        progress = index.progress
+    }
+
+    private func saveIndex() {
+        let index = LibraryIndex(documents: documents, progress: progress)
+        guard let data = try? indexEncoder.encode(index) else { return }
+        try? data.write(to: Self.indexURL, options: .atomic)
+    }
+
+    func saveNow() {
+        saveIndex()
+    }
+
+    // MARK: 查询
+
+    func document(id: String) -> FHDocument? {
+        if let cached = cache[id] { return cached }
+        guard let data = try? Data(contentsOf: documentFileURL(id)) else { return nil }
+        guard let document = try? indexDecoder.decode(FHDocument.self, from: data) else { return nil }
+        cache[id] = document
+        cacheOrder.append(id)
+        trimCache()
+        return document
+    }
+
+    private func trimCache() {
+        while cacheOrder.count > cacheLimit {
+            let oldest = cacheOrder.removeFirst()
+            cache.removeValue(forKey: oldest)
+        }
+    }
+
+    func progress(for id: String) -> FHProgress? {
+        progress[id]
+    }
+
+    func lastOpened() -> FHDocumentSummary? {
+        documents
+            .compactMap { summary -> (FHDocumentSummary, Date)? in
+                guard let item = progress[summary.id] else { return nil }
+                return (summary, item.updatedAt)
+            }
+            .max { $0.1 < $1.1 }?
+            .0
+    }
+
+    func search(_ keyword: String) -> [FHDocumentSummary] {
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return documents }
+        let lowered = trimmed.lowercased()
+        return documents.filter {
+            $0.title.lowercased().contains(lowered)
+                || ($0.author?.lowercased().contains(lowered) ?? false)
+        }
+    }
+
+    // MARK: 导入
+
+    struct ImportPayload: Sendable {
+        var title: String
+        var author: String?
+        var chapters: [FHChapter]
+        var warnings: [String]
+    }
+
+    /// 导入一个文件。调用方负责提示错误（返回值 nil 表示失败，原因已写进 banner）。
+    @discardableResult
+    func importFile(at url: URL, displayName: String? = nil) async -> FHDocumentSummary? {
+        guard !isImporting else { return nil }
+
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        let ext = url.pathExtension.lowercased()
+        guard let format = FHDocumentFormat.from(fileExtension: ext) else {
+            banner = .failure(L("error.unsupportedFormat", ext.isEmpty ? url.lastPathComponent : ext))
+            return nil
+        }
+
+        let fileSize = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        if fileSize > ImportLimits.maxBytes {
+            banner = .failure(L("error.fileTooLarge", ImportLimits.maxBytes / (1024 * 1024)))
+            return nil
+        }
+
+        isImporting = true
+        importFraction = 0.1
+        importStatus = L("import.status.copying")
+        defer {
+            isImporting = false
+            importStatus = ""
+            importFraction = 0
+        }
+
+        let id = UUID().uuidString
+        let storedName = "\(id).\(ext)"
+        let destination = Self.filesURL.appendingPathComponent(storedName)
+
+        do {
+            try FileManager.default.copyItem(at: url, to: destination)
+        } catch {
+            banner = .failure(L("error.unreadableFile", url.lastPathComponent))
+            return nil
+        }
+
+        importFraction = 0.35
+        importStatus = L("import.status.parsing")
+
+        let suggestedTitle = displayName ?? url.deletingPathExtension().lastPathComponent
+        let fileName = displayName ?? url.lastPathComponent
+
+        do {
+            let payload = try await Task.detached(priority: .userInitiated) { () throws -> ImportPayload in
+                let parsed = try DocumentParser.parse(url: destination, suggestedTitle: suggestedTitle)
+                let built = try TextPipeline.build(parsed: parsed, format: format)
+                return ImportPayload(
+                    title: parsed.title.isEmpty ? suggestedTitle : parsed.title,
+                    author: parsed.author,
+                    chapters: built.chapters,
+                    warnings: built.warnings
+                )
+            }.value
+
+            importFraction = 0.9
+            importStatus = L("import.status.saving")
+
+            let characterCount = payload.chapters.reduce(0) { $0 + $1.characterCount }
+            let document = FHDocument(
+                id: id,
+                title: payload.title.isEmpty ? suggestedTitle : payload.title,
+                author: payload.author,
+                format: format,
+                fileName: fileName,
+                storedFileName: storedName,
+                byteSize: max(fileSize, 0),
+                characterCount: characterCount,
+                createdAt: Date(),
+                chapters: payload.chapters,
+                warnings: payload.warnings
+            )
+
+            let data = try indexEncoder.encode(document)
+            try data.write(to: documentFileURL(id), options: .atomic)
+
+            cache[id] = document
+            cacheOrder.append(id)
+            trimCache()
+
+            let summary = document.summary()
+            documents.insert(summary, at: 0)
+            progress[id] = FHProgress(chapterIndex: 0, segmentIndex: 0, charOffsetInChapter: 0, updatedAt: Date())
+            saveIndex()
+            refreshStorage()
+
+            importFraction = 1.0
+            banner = .success(L("import.success", summary.title, summary.chapterCount))
+            return summary
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            banner = .failure(message)
+            return nil
+        }
+    }
+
+    /// 从其它 App / 「文件」App 分享进来（onOpenURL）。
+    func handleIncomingURL(_ url: URL) {
+        Task { @MainActor in
+            await importFile(at: url)
+        }
+    }
+
+    /// 导入内置示例文档，用于首次体验与「离线自检」。
+    @discardableResult
+    func importSampleIfNeeded() async -> FHDocumentSummary? {
+        if let existing = documents.first(where: { $0.title == L("sample.title") }) {
+            return existing
+        }
+        let resource = LanguageManager.shared.isChinese ? "sample_zh" : "sample_en"
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "txt") else {
+            banner = .failure(L("error.sampleMissing"))
+            return nil
+        }
+        return await importFile(at: url, displayName: L("sample.title"))
+    }
+
+    // MARK: 修改
+
+    func rename(id: String, to newTitle: String) {
+        let title = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return }
+        if let index = documents.firstIndex(where: { $0.id == id }) {
+            documents[index].title = title
+        }
+        if var updated = document(id: id) {
+            updated.title = title
+            cache[id] = updated
+            if let data = try? indexEncoder.encode(updated) {
+                try? data.write(to: documentFileURL(id), options: .atomic)
+            }
+        }
+        saveIndex()
+    }
+
+    func delete(id: String) {
+        if let summary = documents.first(where: { $0.id == id }) {
+            try? FileManager.default.removeItem(at: Self.filesURL.appendingPathComponent(summary.storedFileName))
+        }
+        try? FileManager.default.removeItem(at: documentFileURL(id))
+        documents.removeAll { $0.id == id }
+        progress.removeValue(forKey: id)
+        cache.removeValue(forKey: id)
+        cacheOrder.removeAll { $0 == id }
+        saveIndex()
+        refreshStorage()
+    }
+
+    func deleteAll() {
+        for summary in documents {
+            try? FileManager.default.removeItem(at: Self.filesURL.appendingPathComponent(summary.storedFileName))
+            try? FileManager.default.removeItem(at: documentFileURL(summary.id))
+        }
+        documents.removeAll()
+        progress.removeAll()
+        cache.removeAll()
+        cacheOrder.removeAll()
+        saveIndex()
+        refreshStorage()
+    }
+
+    func saveProgress(_ value: FHProgress, for id: String) {
+        guard progress[id] != value else { return }
+        progress[id] = value
+        saveIndex()
+    }
+
+    // MARK: 存储
+
+    func refreshStorage() {
+        storageBytes = Self.directorySize(Self.rootURL)
+    }
+
+    private static func directorySize(_ url: URL) -> Int64 {
+        let manager = FileManager.default
+        guard let enumerator = manager.enumerator(at: url,
+                                                includingPropertiesForKeys: [.fileSizeKey],
+                                                options: [.skipsHiddenFiles]) else {
+            return 0
+        }
+        var total: Int64 = 0
+        for case let fileURL as URL in enumerator {
+            let size = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            total += Int64(size)
+        }
+        return total
+    }
+
+    var storageDescription: String {
+        ByteCountFormatter.string(fromByteCount: storageBytes, countStyle: .file)
+    }
+}
