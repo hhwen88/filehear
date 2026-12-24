@@ -77,16 +77,13 @@ final class PronunciationLexicon: ObservableObject {
 
     // MARK: 应用
 
-    /// 把原文转换为「送给合成器」的等长同音文本。关闭开关时原样返回。
+    /// 已停用：永远原样返回原文。
+    ///
+    /// 同音替换（应该→鹰该、还是→孩是…）虽然等长、不破坏偏移，但它让合成器念出来的
+    /// 是**另一个词**，用户听到的就不是文档里的句子；而且替换必然改变分词，句内会多出
+    /// 细碎停顿。朗读链路已改为直接送原文，这里保留 API 只为了不破坏旧调用点。
     func spokenText(for text: String) -> String {
-        guard AppSettings.shared.pronunciationFixEnabled, !text.isEmpty else { return text }
-        var result = text
-        for entry in effectiveEntries {
-            guard entry.source.utf16.count == entry.spoken.utf16.count else { continue }
-            guard result.contains(entry.source) else { continue }
-            result = result.replacingOccurrences(of: entry.source, with: entry.spoken)
-        }
-        return result
+        text
     }
 
     // MARK: 增删

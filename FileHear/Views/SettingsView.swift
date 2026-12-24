@@ -149,16 +149,9 @@ struct SettingsView: View {
                 }
             }
 
-            NavigationLink {
-                PronunciationSettingsView()
-            } label: {
-                HStack(spacing: 10) {
-                    Label(L("pron.title"), systemImage: "character.book.closed")
-                    Spacer()
-                    Text(settings.pronunciationFixEnabled ? L("pron.enabled") : L("pron.disabled"))
-                        .foregroundColor(.secondary)
-                }
-            }
+            // 「读音纠正」入口已下线：同音替换会让合成器念的字和正文里的字不是同一个字
+            // （应该→鹰该、还是→孩是），用户听到的就是「读的不是这篇文档」。
+            // 朗读链路现在一律送原文，不再提供会改变文字的开关。
 
             ChineseDialectPicker()
 
