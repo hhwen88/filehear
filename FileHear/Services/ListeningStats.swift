@@ -68,6 +68,9 @@ final class ListeningStats: ObservableObject {
 
     private var snapshot = Snapshot()
     private var lastFlush = Date.distantPast
+    /// 汇总节流：recompute 会一次性发布 8 个 @Published，每秒都算一次会让
+    /// 正在看「收听画像 / 设置」的界面每秒重排一遍，也可能挤到主线程影响朗读。
+    private var lastRecompute = Date.distantPast
     private let queue = DispatchQueue(label: "com.filehear.listeningstats", qos: .utility)
 
     private static let dayFormatter: DateFormatter = {
@@ -104,7 +107,10 @@ final class ListeningStats: ObservableObject {
         snapshot.hours[hour, default: 0] += seconds
         snapshot.updatedAt = now.timeIntervalSince1970
 
-        recompute()
+        if now.timeIntervalSince(lastRecompute) >= 5 {
+            lastRecompute = now
+            recompute()
+        }
         if now.timeIntervalSince(lastFlush) >= 15 {
             flush()
         }
@@ -135,6 +141,7 @@ final class ListeningStats: ObservableObject {
     // MARK: 汇总
 
     private func recompute() {
+        lastRecompute = Date()
         let calendar = Calendar.current
         let now = Date()
 

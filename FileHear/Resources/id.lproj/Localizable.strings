@@ -215,7 +215,7 @@
 "pron.title" = "Pelafalan";
 "pron.enabled" = "Perbaiki kesalahan pelafalan yang diketahui";
 "pron.disabled" = "Nonaktif";
-"pron.footer" = "Suara iOS menentukan pelafalannya sendiri dan aplikasi tidak bisa memberi tahu cara membaca sebuah karakter. Yang bisa dilakukan FileHear adalah mengganti teks yang dikirim ke mesin dengan homofon sepanjang sama (应该 → 鹰该), sehingga bacaannya terkoreksi. Di layar dan sorotan, Anda selalu melihat teks asli.";
+"pron.footer" = "Suara iOS menentukan pelafalannya sendiri dan aplikasi tidak bisa menentukan cara membaca sebuah karakter. FileHear mengganti teks yang dikirim ke mesin dengan homofon sepanjang sama (应该 → 鹰该) untuk membetulkan bacaan; di layar dan sorotan Anda selalu melihat teks asli. Catatan: penggantian ini menyembunyikan batas kata dari mesin dan bisa memunculkan jeda kecil antarkarakter, jadi fitur ini nonaktif secara bawaan.";
 "pron.builtin" = "Entri bawaan";
 "pron.builtin.footer" = "Geser ke kiri untuk menonaktifkan entri. Semua entri menjaga jumlah karakter yang sama; jika tidak, sorotan kata akan bergeser.";
 "pron.custom" = "Entri saya";

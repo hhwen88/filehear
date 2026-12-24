@@ -215,7 +215,7 @@
 "pron.title" = "Pronunciación";
 "pron.enabled" = "Corregir errores de pronunciación conocidos";
 "pron.disabled" = "Desactivado";
-"pron.footer" = "La voz de iOS decide su propia pronunciación y no admite que la app indique cómo leer un carácter. Lo que FileHear puede hacer es sustituir el texto que envía al motor por un homófono de la misma longitud (应该 → 鹰该), y así corrige la lectura. En pantalla y en el resaltado siempre ves el texto original.";
+"pron.footer" = "La voz de iOS decide su propia pronunciación y la app no puede indicar cómo leer un carácter. FileHear sustituye el texto que envía al motor por un homófono de la misma longitud (应该 → 鹰该) para corregir la lectura; en pantalla y en el resaltado siempre ves el original. Aviso: la sustitución oculta las fronteras de palabra al motor y puede añadir pausas muy cortas entre caracteres, por eso está desactivada por defecto.";
 "pron.builtin" = "Entradas incluidas";
 "pron.builtin.footer" = "Desliza a la izquierda para desactivar una entrada. Todas mantienen el mismo número de caracteres; si no, el resaltado palabra por palabra se desplazaría.";
 "pron.custom" = "Mis entradas";

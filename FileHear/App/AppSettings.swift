@@ -167,8 +167,12 @@ final class AppSettings: ObservableObject {
 
         speechLanguage = store.string(forKey: Key.speechLanguage)
 
+        // 读音纠正（同音替换）默认**关闭**。
+        // 「应该 → 鹰该」这种等长替换虽然能把个别多音字读对，但它把引擎认识的词
+        // 变成了引擎不认识的词，分词边界被破坏，整段朗读会出现字与字之间的细碎停顿，
+        // 也就是用户听到的「词组不连贯」。宁可保留系统原本的语调与连读，需要时再开。
         if store.object(forKey: Key.pronunciationFix) == nil {
-            pronunciationFixEnabled = true
+            pronunciationFixEnabled = false
         } else {
             pronunciationFixEnabled = store.bool(forKey: Key.pronunciationFix)
         }

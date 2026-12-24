@@ -228,7 +228,7 @@
 "pron.title" = "Pronunciation";
 "pron.enabled" = "Fix known mispronunciations";
 "pron.disabled" = "Off";
-"pron.footer" = "iOS speech picks its own pronunciation and cannot be told how to read a character. What FileHear can do is swap the text it sends to the engine for an equal-length homophone (应该 → 鹰该), so the reading is corrected. On-screen text and highlighting always show your original wording.";
+"pron.footer" = "iOS speech decides its own pronunciation, so the app cannot tell it how to read a character. FileHear can swap the text sent to the engine for an equal-length homophone (应该 → 鹰该) to correct the reading; on-screen text and highlighting always show the original. Note: the swap hides real word boundaries from the engine and can add tiny pauses between characters, so it is off by default — turn it on only for words that are clearly misread.";
 "pron.builtin" = "Built-in entries";
 "pron.builtin.footer" = "Swipe left to disable an entry. Every entry keeps the same character count, otherwise word highlighting would drift.";
 "pron.custom" = "My entries";
