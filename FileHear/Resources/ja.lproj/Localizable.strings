@@ -78,6 +78,7 @@
 "player.speed.current" = "現在の速度";
 "player.speed.footer" = "変更は現在の文から反映されます。";
 "player.status" = "第 %d/%d 章 · %d/%d";
+"player.nowReading" = "読み上げ中";
 "player.hint.tapPlay" = "再生を押すとここから始まります";
 "player.panel.title" = "再生中";
 "player.voice" = "声";

@@ -84,6 +84,7 @@
 "player.speed.current" = "Current speed";
 "player.speed.footer" = "Changes take effect from the current sentence.";
 "player.status" = "Ch. %d/%d · %d/%d";
+"player.nowReading" = "Now reading";
 "player.hint.tapPlay" = "Tap play to start from here";
 "player.panel.title" = "Now playing";
 "player.voice" = "Voice";

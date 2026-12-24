@@ -34,6 +34,9 @@ struct PlayerSheet: View {
     }
 
     private var voiceName: String {
+        // 装载后显示的是「实际生效」的音色和语言——手选音色若不匹配文档语种会被自动让位，
+        // 不显示真实值用户就会觉得「我明明选了这个，怎么念成这样」。
+        if player.hasDocument { return player.voiceDescription }
         guard let identifier = settings.voiceIdentifier else { return L("voice.automatic") }
         return VoiceCatalog.allVoices().first(where: { $0.id == identifier })?.name
             ?? L("voice.automatic")
@@ -67,6 +70,21 @@ struct PlayerSheet: View {
                         }
                     }
                     .padding(.vertical, 4)
+
+                    // 「正在朗读」原文片段：声音和正文对不上时，这一行能把问题摆在明面上，
+                    // 不用再靠猜是音色错、语言错，还是读到了别的地方。
+                    if loaded, !player.currentSpokenSnippet.isEmpty {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L("player.nowReading"))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                            Text(player.currentSpokenSnippet)
+                                .font(.callout)
+                                .foregroundColor(.primary)
+                                .lineLimit(2)
+                        }
+                        .padding(.top, 2)
+                    }
 
                     HStack(spacing: 24) {
                         transportButton(systemImage: "backward.end.fill", size: 22, label: L("player.previous")) {

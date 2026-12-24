@@ -78,6 +78,7 @@
 "player.speed.current" = "Velocidade atual";
 "player.speed.footer" = "As mudanças valem a partir da frase atual.";
 "player.status" = "Cap. %d/%d · %d/%d";
+"player.nowReading" = "Lendo agora";
 "player.hint.tapPlay" = "Toque em reproduzir para começar daqui";
 "player.panel.title" = "Reproduzindo";
 "player.voice" = "Voz";

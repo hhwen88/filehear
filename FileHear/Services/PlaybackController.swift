@@ -120,6 +120,9 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     private var prefixDurations: [Double] = []
     private var chapterUTF16Length: Int = 0
     private var cachedVoice: AVSpeechSynthesisVoice?
+    /// 整篇文档的语种：装载时按全文判定一次，不按章判定。
+    /// 按章判定会被「拉丁开头的页眉/书名」带偏，导致同一篇中文里某几章用英文音色朗读。
+    private var documentLanguage: String = "en-US"
 
     private var ticker: Timer?
     private var sleepTimer: Timer?
@@ -175,6 +178,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         documentTitle = document.title
         chapterCount = document.chapters.count
         cachedVoice = nil
+        documentLanguage = resolvedDocumentLanguage(for: document)
         setChapter(index: chapterIndex, segment: segmentIndex)
         updateNowPlaying()
     }
@@ -569,13 +573,57 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
 
     private func resolvedVoice() -> AVSpeechSynthesisVoice? {
         if let cached = cachedVoice { return cached }
-        if let manual = VoiceCatalog.voice(for: settings.voiceIdentifier) {
+
+        // ① 手选音色：语言必须和本文档语种同族。
+        //    中文正文配英文音色，引擎会把汉字当无意义符号跳过——听感就是「跳跃、漏读、
+        //    不知道在读什么」。用户以前在音色页随手选过英文音色，设置会一直留着，
+        //    所以这里不能无条件相信手选值。
+        if let manual = VoiceCatalog.voice(for: settings.voiceIdentifier),
+           VoiceCatalog.sameLanguageFamily(manual.language, documentLanguage) {
             cachedVoice = manual
             return manual
         }
-        let auto = VoiceCatalog.automaticVoice(for: chapterText, preferredLanguage: settings.speechLanguage)
+
+        // ② 手选「朗读语言」同样要过语种校验。
+        if let preferred = settings.speechLanguage,
+           VoiceCatalog.sameLanguageFamily(preferred, documentLanguage),
+           let voice = VoiceCatalog.bestInstalledVoice(forLanguage: preferred) {
+            cachedVoice = voice
+            return voice
+        }
+
+        // ③ 回到「按文档语种自动挑设备上音质最好的音色」。
+        let auto = VoiceCatalog.bestInstalledVoice(forLanguage: documentLanguage)
+            ?? VoiceCatalog.automaticVoice(for: chapterText, preferredLanguage: nil)
         cachedVoice = auto
         return auto
+    }
+
+    /// 播放面板显示的「实际在用哪个音色、哪种语言」。音色选错是朗读听起来不像人话的头号原因，
+    /// 让它对用户可见，出问题时一眼能看出来，不用再靠猜。
+    var voiceDescription: String {
+        guard hasDocument, let voice = resolvedVoice() else { return L("voice.automatic") }
+        return "\(voice.name) · \(VoiceCatalog.localizedLanguageName(voice.language))"
+    }
+
+    /// 当前正在朗读的正文片段（取当前句前 40 字）。
+    var currentSpokenSnippet: String {
+        guard let chapter = chapter, chapter.segments.indices.contains(activeSegmentIndex) else { return "" }
+        let text = chapter.segments[activeSegmentIndex].text
+            .replacingOccurrences(of: "\n", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return "" }
+        if text.count <= 40 { return text }
+        return String(text.prefix(40)) + "…"
+    }
+
+    private func resolvedDocumentLanguage(for document: FHDocument) -> String {
+        var pooled = ""
+        for chapter in document.chapters {
+            pooled += chapter.text + "\n"
+            if pooled.unicodeScalars.count >= 3600 { break }
+        }
+        return VoiceCatalog.detectedLanguage(for: pooled)
     }
 
     private func utteranceRate(for speed: Double) -> Float {

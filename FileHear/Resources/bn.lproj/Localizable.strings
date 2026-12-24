@@ -78,6 +78,7 @@
 "player.speed.current" = "বর্তমান গতি";
 "player.speed.footer" = "পরিবর্তন বর্তমান বাক্য থেকে কার্যকর হবে।";
 "player.status" = "অধ্যায় %d/%d · %d/%d";
+"player.nowReading" = "এখন পড়া হচ্ছে";
 "player.hint.tapPlay" = "এখান থেকে শুরু করতে চালান চাপুন";
 "player.panel.title" = "চলছে";
 "player.voice" = "কণ্ঠস্বর";

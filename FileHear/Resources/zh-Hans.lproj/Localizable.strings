@@ -84,6 +84,7 @@
 "player.speed.current" = "当前语速";
 "player.speed.footer" = "调整后从当前句开始生效。";
 "player.status" = "第 %d/%d 章 · %d/%d 段";
+"player.nowReading" = "正在朗读";
 "player.hint.tapPlay" = "点播放，从此处开始朗读";
 "player.panel.title" = "正在朗读";
 "player.voice" = "音色";

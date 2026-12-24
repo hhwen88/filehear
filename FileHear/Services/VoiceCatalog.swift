@@ -231,7 +231,7 @@ enum VoiceCatalog {
         var han = 0
         var latin = 0
 
-        for scalar in text.unicodeScalars.prefix(600) {
+        for scalar in text.unicodeScalars.prefix(4000) {
             let value = scalar.value
             switch value {
             case 0x3040...0x30FF: kana += 1
@@ -244,13 +244,45 @@ enum VoiceCatalog {
             }
         }
 
-        if kana > 0 { return "ja-JP" }
-        if hangul > 0 { return "ko-KR" }
-        if bengali > 0 { return "bn-IN" }
-        if devanagari > 0 { return "hi-IN" }
-        if han > 0 { return "zh-CN" }
-        if latin > 0 { return "en-US" }
-        return "en-US"
+        // 取「字种计数最多者」，而不是按顺序短路返回。
+        // 旧写法一旦看到拉丁字符就直接判英文——PDF 常把书名、页眉、页码放在最前面，
+        // 于是一整篇中文被英文音色朗读，引擎把汉字当无意义符号跳过，
+        // 听感就是「跳跃、漏读、不知道在读什么」。这里改成按占比判定。
+        var bestLanguage = "en-US"
+        var bestScore = latin
+        if han > bestScore {
+            bestLanguage = "zh-CN"
+            bestScore = han
+        }
+        if devanagari > bestScore {
+            bestLanguage = "hi-IN"
+            bestScore = devanagari
+        }
+        if bengali > bestScore {
+            bestLanguage = "bn-IN"
+            bestScore = bengali
+        }
+        if hangul > bestScore {
+            bestLanguage = "ko-KR"
+            bestScore = hangul
+        }
+        // 日文是假名 + 汉字混排，汉字往往比假名还多，所以假名按 3 倍权重比，
+        // 否则日文会被判成中文。
+        if kana * 3 > bestScore {
+            bestLanguage = "ja-JP"
+        }
+        return bestLanguage
+    }
+
+    /// 两个语言代码是否同一语种（只比主语言标签：zh-CN / zh-TW / zh-HK 都算中文）。
+    /// 用在「手选音色是否适合这篇文档」的校验上。
+    static func sameLanguageFamily(_ lhs: String, _ rhs: String) -> Bool {
+        primaryLanguageSubtag(lhs) == primaryLanguageSubtag(rhs)
+    }
+
+    private static func primaryLanguageSubtag(_ code: String) -> String {
+        let lowered = code.lowercased().replacingOccurrences(of: "_", with: "-")
+        return lowered.split(separator: "-").first.map(String.init) ?? lowered
     }
 
     // MARK: 展示

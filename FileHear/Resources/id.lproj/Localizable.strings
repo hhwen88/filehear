@@ -78,6 +78,7 @@
 "player.speed.current" = "Kecepatan saat ini";
 "player.speed.footer" = "Perubahan berlaku mulai kalimat ini.";
 "player.status" = "Bab %d/%d · %d/%d";
+"player.nowReading" = "Sedang dibaca";
 "player.hint.tapPlay" = "Tekan putar untuk mulai dari sini";
 "player.panel.title" = "Sedang diputar";
 "player.voice" = "Suara";

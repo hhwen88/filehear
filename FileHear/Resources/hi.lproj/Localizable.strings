@@ -78,6 +78,7 @@
 "player.speed.current" = "मौजूदा गति";
 "player.speed.footer" = "बदलाव मौजूदा वाक्य से लागू होंगे।";
 "player.status" = "अध्याय %d/%d · %d/%d";
+"player.nowReading" = "अभी पढ़ा जा रहा है";
 "player.hint.tapPlay" = "यहाँ से शुरू करने के लिए चलाएँ दबाएँ";
 "player.panel.title" = "चल रहा है";
 "player.voice" = "आवाज़";

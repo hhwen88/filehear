@@ -78,6 +78,7 @@
 "player.speed.current" = "Vitesse actuelle";
 "player.speed.footer" = "Les changements s’appliquent à partir de la phrase en cours.";
 "player.status" = "Ch. %d/%d · %d/%d";
+"player.nowReading" = "Lecture en cours";
 "player.hint.tapPlay" = "Appuyez sur lecture pour démarrer ici";
 "player.panel.title" = "Lecture en cours";
 "player.voice" = "Voix";

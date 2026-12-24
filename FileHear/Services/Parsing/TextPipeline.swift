@@ -77,7 +77,13 @@ enum TextPipeline {
 
     // MARK: 章节构造
 
-    static func makeChapter(index: Int, title: String, paragraphs: [String], pageIndex: Int?) -> FHChapter {
+    static func makeChapter(index: Int, title: String, paragraphs rawParagraphs: [String], pageIndex: Int?) -> FHChapter {
+        // 建章节的这一刻就整形：字间空格、零宽字符、行末连字符会让合成器断词断句甚至跳过整段，
+        // 而且整形后显示文本与朗读文本仍是同一份，偏移不需要换算。
+        let paragraphs = rawParagraphs
+            .map { SpeechTextCleaner.clean($0) }
+            .filter { !$0.isEmpty }
+
         var text = ""
         var segments: [FHSegment] = []
 
