@@ -20,9 +20,9 @@ enum AudioSessionManager {
             // 部分老系统不支持 longFormAudio 路由策略，退化为标准 playback。
             try? session.setCategory(.playback, mode: .spokenAudio, options: [])
         }
-        // 高音质音色（enhanced / premium）多为 22.05–48 kHz，固定 48 kHz 采集/播放链，
-        // 避免系统按 44.1 kHz 二次重采样带来的轻微发闷。
-        try? session.setPreferredSampleRate(48_000)
+        // 不要再设 `setPreferredSampleRate`：系统语音音色本身多是 22.05 kHz，
+        // 强行把会话钉在 48 kHz 会让每次合成都走一遍重采样，部分机型上表现为
+        // 个别字词「发虚 / 不连贯」。交给系统按音源原生采样率处理最稳。
     }
 
     static func activate() {

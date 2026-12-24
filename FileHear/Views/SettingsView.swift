@@ -168,8 +168,21 @@ struct SettingsView: View {
         } header: {
             Text(L("settings.reading"))
         } footer: {
-            Text(L("settings.reading.footer"))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L("settings.reading.footer"))
+                // 设备上只装了「标准音质」音色时，这里直接给出整改路径：
+                // 换成系统自带的「增强 / 高清」音色是当下唯一能显著提升连贯度与语气的手段。
+                if VoiceCatalog.bestQuality(forLanguage: resolvedSpeechLanguage) < 2 {
+                    Text(L("voice.quality.hint"))
+                        .foregroundColor(.orange)
+                }
+            }
         }
+    }
+
+    /// 当前朗读语言：用户指定优先，否则按中文兜底（设置页拿不到正文）。
+    private var resolvedSpeechLanguage: String {
+        settings.speechLanguage ?? "zh-CN"
     }
 
     // MARK: 收听画像

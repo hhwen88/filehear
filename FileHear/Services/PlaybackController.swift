@@ -53,7 +53,13 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
 
     // MARK: 内部状态
 
-    private let synthesizer = AVSpeechSynthesizer()
+    /// 合成器**不是常量**。`stopSpeaking(at: .immediate)` 只保证「正在念的这一句」停下，
+    /// 对它内部已经排队、还没开口的 utterance 并不保证回收——于是换文档时会出现
+    /// 「点了另一篇，上一篇还在继续念」的现象（最多能多念完 6 段预取）。
+    /// 硬切换时直接换一个新实例，旧实例先停再交回系统，是唯一能确定立刻静音的写法。
+    private var synthesizer = AVSpeechSynthesizer()
+    /// 已经退役、等系统收尾的旧合成器（弱持有意义不大，这里只是防过早释放）。
+    private var retiredSynthesizers: [AVSpeechSynthesizer] = []
     private var document: FHDocument?
     private var chapter: FHChapter?
 
@@ -69,11 +75,17 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         var lengths: [Int]
     }
 
-    private var queue: [SpeechBatch] = []
-    private var consumed = 0
     private var enqueueCursor = 0
     private var activeSegmentIndex = 0
     private var activeBatch: SpeechBatch?
+
+    /// 已送进合成器、还没念完的批次，用 utterance 本体做键。
+    /// 上一版用「下标 + consumed 计数器」记账，一旦 stop / cancel 让回调少来一次，
+    /// 记账就永久错位（表现为跳句、串音、切换文档后串着念），所以改成按对象键记录。
+    private var speaking: [ObjectIdentifier: SpeechBatch] = [:]
+    /// 每个在途 utterance 属于第几次「播放会话」；换文档 / 跳转后旧会话的回调一律忽略。
+    private var speakingGeneration: [ObjectIdentifier: Int] = [:]
+    private var generation = 0
     /// 「单句循环」时只合成当前这一句，不要把整段一起循环。
     private var loopSingleSegment = false
     private var segmentFraction: Double = 0
@@ -90,8 +102,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     private var wasPlayingBeforeInterruption = false
     private var observerTokens: [NSObjectProtocol] = []
 
-    private var settings: AppSettings { AppSettings.shared }
-    private let prefetchCount = 6
+    private let settings: AppSettings { AppSettings.shared }
+    /// 预取条数。现在每条 utterance 覆盖约 700 字（3–5 分钟），3 条就足够填满合成管线；
+    /// 再往上加只是把「换文档 / 调语速时不该再念的内容」堆进队列。
+    private let prefetchCount = 3
 
     // MARK: 生命周期
 
@@ -120,9 +134,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     var hasDocument: Bool { document != nil }
 
     func load(document: FHDocument, chapterIndex: Int = 0, segmentIndex: Int = 0) {
-        synthesizer.stopSpeaking(at: .immediate)
-        queue.removeAll()
-        consumed = 0
+        hardStopSynthesis()
         enqueueCursor = 0
         activeBatch = nil
         loopSingleSegment = false
@@ -181,7 +193,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         AudioSessionManager.activate()
         UIApplication.shared.beginReceivingRemoteControlEvents()
 
-        if synthesizer.isPaused {
+        if synthesizer.isPaused, !speaking.isEmpty {
             synthesizer.continueSpeaking()
             isPlaying = true
             startTicker()
@@ -191,7 +203,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         if synthesizer.isSpeaking && isPlaying { return }
 
         isPlaying = true
-        if queue.isEmpty || consumed >= queue.count {
+        if speaking.isEmpty {
             restart(from: activeSegmentIndex)
         }
         startTicker()
@@ -214,9 +226,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     }
 
     func stop() {
-        synthesizer.stopSpeaking(at: .immediate)
-        queue.removeAll()
-        consumed = 0
+        hardStopSynthesis()
         enqueueCursor = 0
         activeBatch = nil
         loopSingleSegment = false
@@ -287,9 +297,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     func goToChapter(_ index: Int, autoplay: Bool, startAtLastSegment: Bool = false) {
         guard let document = document, index >= 0, index < document.chapters.count else { return }
         let targetSegment = startAtLastSegment ? max(0, document.chapters[index].segments.count - 1) : 0
-        synthesizer.stopSpeaking(at: .immediate)
-        queue.removeAll()
-        consumed = 0
+        hardStopSynthesis()
         enqueueCursor = 0
         activeBatch = nil
         loopSingleSegment = false
@@ -347,9 +355,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     // MARK: 队列推进
 
     private func restart(from index: Int) {
-        synthesizer.stopSpeaking(at: .immediate)
-        queue.removeAll()
-        consumed = 0
+        // 只有真的有东西在响（或排着队）才换合成器，避免 load 之后紧接着的一次重建。
+        if !speaking.isEmpty || synthesizer.isSpeaking || synthesizer.isPaused {
+            hardStopSynthesis()
+        }
         enqueueCursor = index
         activeBatch = nil
         loopSingleSegment = false
@@ -363,6 +372,37 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         updateComputedProgress()
     }
 
+    /// 立刻静音并作废所有在途 utterance。
+    ///
+    /// 两步都必须做：
+    /// 1. 代际 +1，之后旧 utterance 的 didStart / didFinish 一律丢弃，不会再推进任何状态；
+    /// 2. 换一个全新的 `AVSpeechSynthesizer`。已排队但还没开口的 utterance 不在
+    ///    `stopSpeaking` 的保证范围内，只有让旧实例退役，才能真的立刻安静——
+    ///    这正是「切到另一篇，上一篇还在念」的根因。
+    private func hardStopSynthesis() {
+        generation &+= 1
+        speaking.removeAll()
+        speakingGeneration.removeAll()
+
+        let old = synthesizer
+        old.delegate = nil
+        // 先暂停再停止：直接 stop 偶尔会在音频线程留下半句尾音。
+        old.pauseSpeaking(at: .immediate)
+        old.stopSpeaking(at: .immediate)
+        retiredSynthesizers.append(old)
+
+        let fresh = AVSpeechSynthesizer()
+        fresh.delegate = self
+        fresh.usesApplicationAudioSession = true
+        synthesizer = fresh
+
+        // 旧实例留 1 秒收尾，之后交回系统，避免反复切换时越积越多。
+        let retired = old
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.retiredSynthesizers.removeAll { $0 === retired }
+        }
+    }
+
     private func pump() {
         guard isPlaying, let chapter = chapter, !chapter.segments.isEmpty else { return }
 
@@ -370,15 +410,14 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         let limit = loop ? 1 : prefetchCount
         var guardCount = 0
 
-        while (queue.count - consumed) < limit && enqueueCursor < chapter.segments.count && guardCount < max(1, limit) {
+        while speaking.count < limit && enqueueCursor < chapter.segments.count && guardCount < max(1, limit) {
             let batch = makeBatch(startingAt: enqueueCursor, in: chapter, singleSegment: loopSingleSegment || loop)
             loopSingleSegment = false
             guard !batch.segmentIndices.isEmpty, !batch.text.isEmpty else {
                 enqueueCursor += max(1, batch.segmentIndices.count)
                 continue
             }
-            synthesizer.speak(makeUtterance(for: batch))
-            queue.append(batch)
+            enqueue(batch)
             enqueueCursor += batch.segmentIndices.count
             guardCount += 1
 
@@ -386,8 +425,24 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         }
     }
 
-    /// 同一段里的相邻句子合并成一次合成；中文不加空格，西文补一个空格。
-    /// 每句仍单独记录偏移，高亮与「点哪读哪」不受影响。
+    private func enqueue(_ batch: SpeechBatch) {
+        let utterance = makeUtterance(for: batch)
+        let key = ObjectIdentifier(utterance)
+        speaking[key] = batch
+        speakingGeneration[key] = generation
+        synthesizer.speak(utterance)
+    }
+
+    // 合成粒度很关键：utterance 越短，句首语调重置越频繁，听感就越「一顿一顿」。
+    // PDF / EPUB 抽出来的正文常常一行一句（一行就是一个段落），若只在同一段内合并，
+    // 实际等于「逐句合成」——这正是上一版听起来不连贯的原因。所以这里允许跨段落合并，
+    // 段落之间用一个换行（合成器的自然停顿）隔开，而不是另起一条 utterance。
+    private static let maxSegmentsPerBatch = 40
+    private static let maxCharactersPerBatch = 700
+    private static let maxParagraphsPerBatch = 4
+
+    /// 同一段里的相邻句子合并成一次合成；中文不加空格，西文补一个空格；
+    /// 跨段落时用一个换行当自然停顿。每句仍单独记录偏移，高亮与「点哪读哪」不受影响。
     private func makeBatch(startingAt index: Int, in chapter: FHChapter, singleSegment: Bool) -> SpeechBatch {
         guard index < chapter.segments.count else {
             return SpeechBatch(segmentIndices: [], text: "", starts: [], lengths: [])
@@ -404,15 +459,20 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
 
         var cursor = index + 1
         while cursor < chapter.segments.count,
-              batch.segmentIndices.count < 8,
-              text.count < 420,
-              chapter.segments[cursor].paragraphIndex == first.paragraphIndex {
+              batch.segmentIndices.count < PlaybackController.maxSegmentsPerBatch,
+              text.count < PlaybackController.maxCharactersPerBatch,
+              chapter.segments[cursor].paragraphIndex - first.paragraphIndex
+                < PlaybackController.maxParagraphsPerBatch {
             let piece = PronunciationLexicon.shared.spokenText(for: chapter.segments[cursor].text)
             if piece.isEmpty {
                 cursor += 1
                 continue
             }
-            let separator = PlaybackController.separator(between: text, and: piece)
+            let previous = chapter.segments[cursor - 1]
+            let sameParagraph = chapter.segments[cursor].paragraphIndex == previous.paragraphIndex
+            let separator = sameParagraph
+                ? PlaybackController.separator(between: text, and: piece)
+                : "\n"
             let start = text.utf16.count + separator.utf16.count
             text += separator + piece
             batch.segmentIndices.append(cursor)
@@ -439,9 +499,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         utterance.rate = utteranceRate(for: settings.speed)
         utterance.pitchMultiplier = 1.0
         utterance.volume = 1.0
+        // 队列里已经预取了 6 条，任何人为的首尾延迟都会堆成肉眼可见的空档：
+        // 停顿交给文本里的标点与换行，让合成器自己处理最自然。
         utterance.preUtteranceDelay = 0
-        // 段内已经连读，这里只给段尾留一点呼吸，避免下一段顶得太紧。
-        utterance.postUtteranceDelay = batch.segmentIndices.count > 1 ? 0.12 : 0.06
+        utterance.postUtteranceDelay = 0
         return utterance
     }
 
@@ -467,9 +528,10 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            guard self.consumed < self.queue.count else { return }
-            let batch = self.queue[self.consumed]
-            self.consumed += 1
+            let key = ObjectIdentifier(utterance)
+            // 换了文档 / 跳转之后，旧会话的 utterance 还可能回调进来，必须按代际丢弃。
+            guard self.speakingGeneration[key] == self.generation,
+                  let batch = self.speaking[key] else { return }
             self.activeBatch = batch
             let index = batch.segmentIndices.first ?? self.activeSegmentIndex
             self.activeSegmentIndex = index
@@ -490,14 +552,18 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            guard self.consumed >= self.queue.count else {
+            let key = ObjectIdentifier(utterance)
+            guard self.speakingGeneration[key] == self.generation else { return }
+            self.speaking[key] = nil
+            self.speakingGeneration[key] = nil
+
+            guard self.speaking.isEmpty else {
+                // 队列里还有下一条在念：顺手把预取补满，避免段间空档。
                 self.pump()
                 return
             }
             // 队列已空：要么单句循环，要么整章结束。
             if self.settings.loopCurrentSegment, self.isPlaying {
-                self.queue.removeAll()
-                self.consumed = 0
                 self.enqueueCursor = self.segmentIndex
                 self.loopSingleSegment = true
                 self.pump()
@@ -512,7 +578,13 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        // 主动停止时触发，状态已经由 restart / stop 维护，这里不做处理。
+        // 主动停止时触发：只把这一条从在途表里摘掉，状态由 restart / stop 维护。
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let key = ObjectIdentifier(utterance)
+            self.speaking[key] = nil
+            self.speakingGeneration[key] = nil
+        }
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
@@ -588,8 +660,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
             return
         }
 
-        queue.removeAll()
-        consumed = 0
+        // 本章已经念完，合成器里没有在途 utterance，这里只需把游标归零从新章开头重新排队。
         enqueueCursor = 0
         setChapter(index: chapterIndex + 1, segment: 0)
         isPlaying = true
