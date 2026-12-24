@@ -129,6 +129,9 @@ struct ReaderView: View {
                         handleTap(at: characterIndex)
                     }
                 )
+                // 明确把正文框限定在剩余空间里：正文内部自己滚动，
+                // 而不是把整页撑高（撑高就没有可滚动余量，手指怎么滑都不动）。
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if document == nil {
             ProgressView()
