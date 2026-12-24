@@ -115,7 +115,7 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     private var wasPlayingBeforeInterruption = false
     private var observerTokens: [NSObjectProtocol] = []
 
-    private let settings: AppSettings { AppSettings.shared }
+    private var settings: AppSettings { AppSettings.shared }
     /// 同时在合成器里的 utterance 条数。
     ///
     /// 这里刻意只放 **1** 条：`stopSpeaking` 对「已经排队但还没开口」的 utterance
@@ -231,7 +231,8 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     ///
     /// 不用 `pauseSpeaking` / `continueSpeaking` 的原因：在「长文本 + 应用音频会话」
     /// 的组合下，这套状态机在真机上会出现按了暂停还有余音、恢复后少半句、乃至
-    /// 被后续 `speak` 顶回播放状态的问题。直接停是确定性的，且只回退到本句开头。
+    /// 被后续 `speak` 顶回播放状态的问题。直接停是确定性的；恢复时从暂停那一刻的
+    /// 字符位置接着念（`pauseResumeSkip`），不会退回句首重念半句。
     func pause() {
         pauseResumeSegment = activeSegmentIndex
         pauseResumeSkip = offsetInCurrentSegment()
