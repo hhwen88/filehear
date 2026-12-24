@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "WeChat বা ইমেইলে পাওয়া ফাইলে «অন্য অ্যাপে খুলুন» → FileHear বেছে নিলে ফাইলটি সোজা লাইব্রেরিতে চলে আসবে।";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "শোনার প্রোফাইল";
+"listen.subtitle" = "শুধু এই ডিভাইসে সত্যিই বাজানো সময় গোনা হয়। কিছু আপলোড বা সিঙ্ক হয় না।";
+"listen.total" = "মোট শোনা";
+"listen.today" = "আজ";
+"listen.week" = "এই সপ্তাহ";
+"listen.done" = "শেষ হয়েছে";
+"listen.chart" = "গত ৭ দিন";
+"listen.streak.days" = "%d দিন টানা";
+"listen.avg" = "দৈনিক গড়";
+"listen.best" = "শোনার সাধারণ সময়";
+"listen.empty" = "এখনও কোনো রেকর্ড নেই। একটু শুনলে প্রথম স্তম্ভ এখানে দেখা যাবে।";
+"listen.footer" = "সংখ্যাগুলো কেবল এই ডিভাইসে গণনা হয়। বিরতি বা মিউট করা সময় ধরা হয় না, অ্যাপ মুছলে সব মুছে যায়।";
+"listen.slot.morning" = "সকাল";
+"listen.slot.afternoon" = "দুপুর";
+"listen.slot.evening" = "সন্ধ্যা";
+"listen.slot.night" = "গভীর রাত";
+"import.sheet.title" = "ডকুমেন্ট আনুন";
+"import.sheet.files" = "ফাইল থেকে বাছুন";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML ও ছবি। একাধিক বাছা যায়।";
+"import.sheet.other" = "WeChat, QQ বা মেইল থেকে আনুন";
+"import.sheet.other.hint" = "WeChat-এর ভেতরের ফাইল সরাসরি পড়া যায় না। একবার FileHear-কে দিন, তারপর সেটি লাইব্রেরিতে থাকবে।";
+"import.sheet.other.step1" = "WeChat-এ ফাইলটি খুলুন";
+"import.sheet.other.step2" = "উপরে ডানে “…” → “অন্য অ্যাপে খুলুন”";
+"import.sheet.other.step3" = "FileHear বাছুন — সাথে সাথেই আনা ও বিশ্লেষণ শুরু হবে";
+"import.sheet.paste" = "লেখা পেস্ট করে শুনুন";
+"import.sheet.paste.hint" = "আগে কিছু লেখা কপি করুন, তারপর এখানে চাপুন: এটি বাক্য ধরে শোনার মতো ডকুমেন্ট হয়ে যাবে।";
+"import.sheet.scan.hint" = "একটি পাতার ছবি তুলুন — লেখা ডিভাইসেই চেনা হয় ও পড়ে শোনানো হয়। ছবি সংরক্ষণ বা আপলোড হয় না।";
+"import.sheet.footer" = "সব কিছু এই ডিভাইসেই হয়: কপি অ্যাপের ভেতরে থাকে, আপনার মূল ফাইল অপরিবর্তিত থাকে, কোনো সার্ভার নেই।";
+"import.paste.title" = "পেস্ট করা লেখা";
+"import.paste.success" = "ক্লিপবোর্ড থেকে আনা হয়েছে";
+"import.paste.empty" = "ক্লিপবোর্ডে পড়ার মতো লেখা নেই";

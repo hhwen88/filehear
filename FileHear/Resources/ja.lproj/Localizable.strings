@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "WeChat やメールで受け取ったファイルは「他のアプリで開く」→ FileHear を選ぶと、そのまま書庫に入ります。";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "再生プロフィール";
+"listen.subtitle" = "この端末で実際に読み上げた時間だけを集計します。送信も同期もしません。";
+"listen.total" = "累計再生";
+"listen.today" = "今日";
+"listen.week" = "今週";
+"listen.done" = "読了";
+"listen.chart" = "直近 7 日";
+"listen.streak.days" = "%d 日連続";
+"listen.avg" = "1 日平均";
+"listen.best" = "よく聴く時間帯";
+"listen.empty" = "まだ記録がありません。少し再生すると最初の棒がここに現れます。";
+"listen.footer" = "数字はこの端末だけで集計します。一時停止中やミュート中の時間は含まず、アプリを削除すると消えます。";
+"listen.slot.morning" = "朝";
+"listen.slot.afternoon" = "昼";
+"listen.slot.evening" = "夜";
+"listen.slot.night" = "深夜";
+"import.sheet.title" = "文書を読み込む";
+"import.sheet.files" = "「ファイル」から選ぶ";
+"import.sheet.files.hint" = "PDF、EPUB、Word（DOCX / DOC）、TXT、Markdown、HTML、画像に対応。複数選択できます。";
+"import.sheet.other" = "WeChat・QQ・メールから読み込む";
+"import.sheet.other.hint" = "WeChat 内のファイルは直接読めません。一度だけ FileHear に渡してください。以後はライブラリに残ります。";
+"import.sheet.other.step1" = "WeChat でそのファイルを開く";
+"import.sheet.other.step2" = "右上の「…」→「他のアプリで開く」";
+"import.sheet.other.step3" = "FileHear を選ぶと、読み込んで解析を始めます";
+"import.sheet.paste" = "テキストを貼り付けて再生";
+"import.sheet.paste.hint" = "先に文章をコピーしてからタップ。文ごとに再生できる文書になります。";
+"import.sheet.scan.hint" = "紙を 1 枚撮ると、端末内で文字を認識してそのまま読み上げます。写真は保存も送信もされません。";
+"import.sheet.footer" = "読み込みはすべて本体内で完結します。コピーはアプリの領域にだけ保存され、元のファイルは変更されず、サーバーも使いません。";
+"import.paste.title" = "貼り付けたテキスト";
+"import.paste.success" = "クリップボードから読み込みました";
+"import.paste.empty" = "クリップボードに読み上げできる文字がありません";

@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "Dapat berkas di WeChat atau email? Pilih “Buka dengan FileHear” dan berkas langsung masuk ke pustaka.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "Profil mendengarkan";
+"listen.subtitle" = "Hanya waktu yang benar-benar diputar di perangkat ini yang dihitung. Tidak ada unggahan atau sinkronisasi.";
+"listen.total" = "Total didengar";
+"listen.today" = "Hari ini";
+"listen.week" = "Minggu ini";
+"listen.done" = "Selesai";
+"listen.chart" = "7 hari terakhir";
+"listen.streak.days" = "%d hari berturut-turut";
+"listen.avg" = "Rata-rata harian";
+"listen.best" = "Waktu favorit";
+"listen.empty" = "Belum ada catatan. Putar sedikit dan batang pertama akan muncul di sini.";
+"listen.footer" = "Angka dihitung di perangkat ini: waktu jeda atau senyap tidak dihitung, dan semuanya hilang bila app dihapus.";
+"listen.slot.morning" = "Pagi";
+"listen.slot.afternoon" = "Siang";
+"listen.slot.evening" = "Malam";
+"listen.slot.night" = "Dini hari";
+"import.sheet.title" = "Impor dokumen";
+"import.sheet.files" = "Pilih dari Files";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML, dan gambar. Bisa pilih beberapa.";
+"import.sheet.other" = "Dari WeChat, QQ, atau Mail";
+"import.sheet.other.hint" = "Berkas di dalam WeChat tidak bisa dibaca langsung: serahkan sekali ke FileHear, lalu tersimpan di pustaka.";
+"import.sheet.other.step1" = "Buka berkas itu di WeChat";
+"import.sheet.other.step2" = "Ketuk “…” di kanan atas, lalu “Buka di app lain”";
+"import.sheet.other.step3" = "Pilih FileHear — langsung diimpor dan mulai dianalisis";
+"import.sheet.paste" = "Tempel teks untuk didengar";
+"import.sheet.paste.hint" = "Salin teks dulu, lalu ketuk di sini: teks menjadi dokumen yang bisa didengar per kalimat.";
+"import.sheet.scan.hint" = "Foto satu halaman: teks dikenali di perangkat lalu dibacakan. Foto tidak disimpan atau diunggah.";
+"import.sheet.footer" = "Semua impor terjadi di perangkat ini: salinan hanya di ruang app, berkas asli tidak diubah, dan tidak ada server.";
+"import.paste.title" = "Teks tempelan";
+"import.paste.success" = "Diimpor dari papan klip";
+"import.paste.empty" = "Tidak ada teks yang bisa dibaca di papan klip";

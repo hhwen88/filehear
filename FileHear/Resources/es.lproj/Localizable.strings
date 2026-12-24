@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "¿Un archivo en WeChat o en el correo? Elige «Abrir con FileHear» y aparecerá en la biblioteca.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "Perfil de escucha";
+"listen.subtitle" = "Solo cuenta el tiempo que sonó de verdad en este dispositivo. Nada se sube ni se sincroniza.";
+"listen.total" = "Total escuchado";
+"listen.today" = "Hoy";
+"listen.week" = "Esta semana";
+"listen.done" = "Terminados";
+"listen.chart" = "Últimos 7 días";
+"listen.streak.days" = "%d días seguidos";
+"listen.avg" = "Media diaria";
+"listen.best" = "Franja habitual";
+"listen.empty" = "Aún no hay registros. Escucha un poco y aparecerá la primera barra.";
+"listen.footer" = "Las cifras se calculan en este dispositivo: el tiempo en pausa o silenciado no cuenta y desaparecen al borrar la app.";
+"listen.slot.morning" = "Mañana";
+"listen.slot.afternoon" = "Tarde";
+"listen.slot.evening" = "Noche";
+"listen.slot.night" = "Madrugada";
+"import.sheet.title" = "Importar documento";
+"import.sheet.files" = "Elegir desde Archivos";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML e imágenes. Puedes elegir varios.";
+"import.sheet.other" = "Desde WeChat, QQ o Correo";
+"import.sheet.other.hint" = "Los archivos dentro de WeChat no se pueden leer directamente: entrégaselo una vez a FileHear y se quedará en tu biblioteca.";
+"import.sheet.other.step1" = "Abre el archivo en WeChat";
+"import.sheet.other.step2" = "Toca “…” arriba a la derecha y luego “Abrir en otra app”";
+"import.sheet.other.step3" = "Elige FileHear: se importa y empieza a analizarse al momento";
+"import.sheet.paste" = "Pegar texto para escuchar";
+"import.sheet.paste.hint" = "Copia un texto y toca aquí: se convierte en un documento que puedes escuchar frase por frase.";
+"import.sheet.scan.hint" = "Fotografía una página: el texto se reconoce en el dispositivo y se lee en voz alta. La foto no se guarda ni se sube.";
+"import.sheet.footer" = "Todo ocurre en este dispositivo: la copia se queda dentro de la app, tu archivo original no se toca y no interviene ningún servidor.";
+"import.paste.title" = "Texto pegado";
+"import.paste.success" = "Importado del portapapeles";
+"import.paste.empty" = "No hay texto legible en el portapapeles";

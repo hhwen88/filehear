@@ -300,3 +300,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "Got a file in WeChat, Mail or another app? Choose “Open with FileHear” and it lands in the library.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "Listening profile";
+"listen.subtitle" = "Only time that actually played out loud on this device is counted. Nothing is uploaded or synced.";
+"listen.total" = "Total listened";
+"listen.today" = "Today";
+"listen.week" = "This week";
+"listen.done" = "Finished";
+"listen.chart" = "Last 7 days";
+"listen.streak.days" = "%d-day streak";
+"listen.avg" = "Daily average";
+"listen.best" = "Usual time";
+"listen.empty" = "No listening yet. Play a little and the first bar shows up here.";
+"listen.footer" = "Counted on this device only: paused or muted time is not included, and deleting the app clears it.";
+"listen.slot.morning" = "Morning";
+"listen.slot.afternoon" = "Afternoon";
+"listen.slot.evening" = "Evening";
+"listen.slot.night" = "Late night";
+"import.sheet.title" = "Import a document";
+"import.sheet.files" = "Choose from Files";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML and images. You can pick several.";
+"import.sheet.other" = "From WeChat, QQ or Mail";
+"import.sheet.other.hint" = "Files inside WeChat can't be read directly: hand one over to FileHear once and it stays in your library.";
+"import.sheet.other.step1" = "Open the file in WeChat";
+"import.sheet.other.step2" = "Tap “…” at the top right, then “Open in another app”";
+"import.sheet.other.step3" = "Pick FileHear — it imports and starts parsing right away";
+"import.sheet.paste" = "Paste text to listen";
+"import.sheet.paste.hint" = "Copy some text first, then tap here: it becomes a document you can listen to sentence by sentence.";
+"import.sheet.scan.hint" = "Photograph a page — text is recognised on-device and read aloud; the photo is neither saved nor uploaded.";
+"import.sheet.footer" = "Every import happens on this device: the copy stays inside the app, your original file is untouched, and no server is involved.";
+"import.paste.title" = "Pasted text";
+"import.paste.success" = "Imported from the clipboard";
+"import.paste.empty" = "There is no readable text on the clipboard";

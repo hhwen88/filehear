@@ -279,10 +279,53 @@ final class LibraryStore: ObservableObject {
     }
 
     /// 从其它 App / 「文件」App 分享进来（onOpenURL）。
+    ///
+    /// 微信、QQ 这类 App 往往在 App 冷启动的同一瞬间把文件抛过来，
+    /// 而此时可能还有另一份正在解析。直接 return 会让用户的这一份无声消失，
+    /// 所以这里等当前导入结束后再补一次（最多 30 秒）。
     func handleIncomingURL(_ url: URL) {
         Task { @MainActor in
+            var waited = 0
+            while isImporting && waited < 60 {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                waited += 1
+            }
             await importFile(at: url)
         }
+    }
+
+    /// 把一段纯文本（剪贴板、分享进来的文字）直接变成一篇可朗读的文档。
+    ///
+    /// 微信里「复制」一段文章、或者别的 App 只能分享文字时走这里：
+    /// 先在本机落成 .txt，再复用同一条解析 / 分段链路，不额外维护一套逻辑。
+    @discardableResult
+    func importPlainText(_ text: String, title: String? = nil) async -> FHDocumentSummary? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            banner = .failure(L("import.paste.empty"))
+            return nil
+        }
+        // 单篇上限与文件导入保持一致，避免一屏几万字的粘贴把分段卡死。
+        guard trimmed.utf8.count <= ImportLimits.maxBytes else {
+            banner = .failure(L("error.fileTooLarge", ImportLimits.maxBytes / (1024 * 1024)))
+            return nil
+        }
+
+        let id = UUID().uuidString
+        let destination = Self.filesURL.appendingPathComponent("\(id).txt")
+        do {
+            try trimmed.write(to: destination, atomically: true, encoding: .utf8)
+        } catch {
+            banner = .failure(L("error.unreadableFile", title ?? L("import.paste.title")))
+            return nil
+        }
+        let summary = await importFile(at: destination, displayName: title ?? L("import.paste.title"))
+        // importFile 已经把内容复制成自己的一份，这里的中间文件可以删掉。
+        try? FileManager.default.removeItem(at: destination)
+        if summary != nil {
+            banner = .success(L("import.paste.success"))
+        }
+        return summary
     }
 
     /// 导入内置示例文档，用于首次体验与「离线自检」。
@@ -328,6 +371,7 @@ final class LibraryStore: ObservableObject {
         progress.removeValue(forKey: id)
         cache.removeValue(forKey: id)
         cacheOrder.removeAll { $0 == id }
+        ListeningStats.shared.forgetDocument(id)
         saveIndex()
         refreshStorage()
     }
@@ -336,6 +380,7 @@ final class LibraryStore: ObservableObject {
         for summary in documents {
             try? FileManager.default.removeItem(at: Self.filesURL.appendingPathComponent(summary.storedFileName))
             try? FileManager.default.removeItem(at: documentFileURL(summary.id))
+            ListeningStats.shared.forgetDocument(summary.id)
         }
         documents.removeAll()
         progress.removeAll()

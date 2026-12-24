@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "Un fichier reçu dans WeChat ou par e-mail ? Choisissez « Ouvrir avec FileHear » : il arrive dans la bibliothèque.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "Profil d’écoute";
+"listen.subtitle" = "Seul le temps réellement lu à voix haute sur cet appareil est compté. Rien n’est envoyé ni synchronisé.";
+"listen.total" = "Total écouté";
+"listen.today" = "Aujourd’hui";
+"listen.week" = "Cette semaine";
+"listen.done" = "Terminés";
+"listen.chart" = "7 derniers jours";
+"listen.streak.days" = "%d jours d’affilée";
+"listen.avg" = "Moyenne par jour";
+"listen.best" = "Moment habituel";
+"listen.empty" = "Pas encore d’historique. Écoutez un peu : la première barre apparaîtra ici.";
+"listen.footer" = "Ces chiffres sont calculés sur cet appareil : le temps en pause ou en sourdine ne compte pas et tout disparaît si vous supprimez l’app.";
+"listen.slot.morning" = "Matin";
+"listen.slot.afternoon" = "Après-midi";
+"listen.slot.evening" = "Soir";
+"listen.slot.night" = "Nuit";
+"import.sheet.title" = "Importer un document";
+"import.sheet.files" = "Choisir dans Fichiers";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML et images. Plusieurs fichiers possibles.";
+"import.sheet.other" = "Depuis WeChat, QQ ou Mail";
+"import.sheet.other.hint" = "Les fichiers internes à WeChat ne sont pas lisibles directement : confiez-le une fois à FileHear, il restera dans votre bibliothèque.";
+"import.sheet.other.step1" = "Ouvrez le fichier dans WeChat";
+"import.sheet.other.step2" = "Touchez “…” en haut à droite puis “Ouvrir dans une autre app”";
+"import.sheet.other.step3" = "Choisissez FileHear : l’import et l’analyse démarrent aussitôt";
+"import.sheet.paste" = "Coller un texte à lire";
+"import.sheet.paste.hint" = "Copiez d’abord un texte, puis touchez ici : il devient un document lisible phrase par phrase.";
+"import.sheet.scan.hint" = "Photographiez une page : le texte est reconnu sur l’appareil puis lu à voix haute. La photo n’est ni enregistrée ni envoyée.";
+"import.sheet.footer" = "Tout se passe sur cet appareil : la copie reste dans l’espace de l’app, votre fichier d’origine est intact et aucun serveur n’intervient.";
+"import.paste.title" = "Texte collé";
+"import.paste.success" = "Importé depuis le presse-papiers";
+"import.paste.empty" = "Le presse-papiers ne contient pas de texte lisible";

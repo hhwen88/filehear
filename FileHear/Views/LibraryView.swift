@@ -11,6 +11,7 @@ struct LibraryView: View {
     @EnvironmentObject private var player: PlaybackController
 
     @State private var showImporter = false
+    @State private var showImportSheet = false
     @State private var searchText = ""
     @State private var renaming: FHDocumentSummary?
     @State private var renameText = ""
@@ -99,6 +100,14 @@ struct LibraryView: View {
                 allowsMultipleSelection: true
             ) { result in
                 handleImport(result)
+            }
+            .sheet(isPresented: $showImportSheet) {
+                ImportSheetView(
+                    onPickFiles: { showImporter = true },
+                    onScan: { showCamera = true }
+                )
+                .environmentObject(library)
+                .environmentObject(settings)
             }
             .sheet(isPresented: $showCamera) {
                 DocumentCameraView(
@@ -447,7 +456,7 @@ struct LibraryView: View {
                     )
                     VStack(spacing: 12) {
                         BigActionButton(title: L("library.import"), systemImage: "doc.badge.plus") {
-                            showImporter = true
+                            showImportSheet = true
                         }
                         BigActionButton(title: L("library.scan"), systemImage: "doc.viewfinder", filled: false) {
                             showCamera = true
@@ -515,7 +524,8 @@ struct LibraryView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
-                showImporter = true
+                settings.selectionHaptic()
+                showImportSheet = true
             } label: {
                 Image(systemName: "plus")
             }

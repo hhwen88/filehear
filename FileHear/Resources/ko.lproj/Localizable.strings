@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "WeChat이나 메일에서 받은 파일은 ‘다른 앱으로 열기’ → FileHear를 고르면 서재로 바로 들어옵니다.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "청취 프로필";
+"listen.subtitle" = "이 기기에서 실제로 소리 내어 읽은 시간만 집계합니다. 업로드도 동기화도 없습니다.";
+"listen.total" = "누적 청취";
+"listen.today" = "오늘";
+"listen.week" = "이번 주";
+"listen.done" = "완독";
+"listen.chart" = "최근 7일";
+"listen.streak.days" = "%d일 연속";
+"listen.avg" = "하루 평균";
+"listen.best" = "자주 듣는 시간대";
+"listen.empty" = "아직 기록이 없습니다. 조금 재생하면 첫 막대가 여기에 나타납니다.";
+"listen.footer" = "숫자는 이 기기에서만 집계합니다. 일시정지·음소거 시간은 포함되지 않고, 앱을 삭제하면 사라집니다.";
+"listen.slot.morning" = "아침";
+"listen.slot.afternoon" = "오후";
+"listen.slot.evening" = "저녁";
+"listen.slot.night" = "심야";
+"import.sheet.title" = "문서 가져오기";
+"import.sheet.files" = "「파일」에서 선택";
+"import.sheet.files.hint" = "PDF, EPUB, Word(DOCX / DOC), TXT, Markdown, HTML, 이미지를 지원합니다. 여러 개를 선택할 수 있습니다.";
+"import.sheet.other" = "WeChat·QQ·메일에서 가져오기";
+"import.sheet.other.hint" = "WeChat 안의 파일은 직접 읽을 수 없습니다. 한 번만 FileHear로 넘겨 주세요. 이후에는 서재에 남습니다.";
+"import.sheet.other.step1" = "WeChat에서 해당 파일 열기";
+"import.sheet.other.step2" = "오른쪽 위 「…」 → 「다른 앱으로 열기」";
+"import.sheet.other.step3" = "FileHear를 선택하면 바로 가져와 분석을 시작합니다";
+"import.sheet.paste" = "텍스트 붙여넣어 읽기";
+"import.sheet.paste.hint" = "먼저 글을 복사한 뒤 누르세요. 문장 단위로 읽을 수 있는 문서가 됩니다.";
+"import.sheet.scan.hint" = "종이 한 장을 찍으면 기기에서 글자를 인식해 바로 읽어 줍니다. 사진은 저장하거나 전송하지 않습니다.";
+"import.sheet.footer" = "가져오기는 모두 이 기기에서 끝납니다. 사본은 앱 영역에만 저장되고 원본은 그대로이며 서버를 쓰지 않습니다.";
+"import.paste.title" = "붙여넣은 텍스트";
+"import.paste.success" = "클립보드에서 가져왔습니다";
+"import.paste.empty" = "클립보드에 읽을 수 있는 텍스트가 없습니다";

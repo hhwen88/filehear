@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "WeChat या ईमेल में मिली फ़ाइल पर «अन्य ऐप में खोलें» → FileHear चुनें, फ़ाइल सीधे लाइब्रेरी में आ जाएगी।";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "सुनने की प्रोफ़ाइल";
+"listen.subtitle" = "सिर्फ़ इस डिवाइस पर सचमुच बजा समय गिना जाता है। कुछ अपलोड या सिंक नहीं होता।";
+"listen.total" = "कुल सुना";
+"listen.today" = "आज";
+"listen.week" = "इस हफ़्ते";
+"listen.done" = "पूरा पढ़ा";
+"listen.chart" = "पिछले 7 दिन";
+"listen.streak.days" = "%d दिन लगातार";
+"listen.avg" = "रोज़ का औसत";
+"listen.best" = "सबसे ज़्यादा सुनने का समय";
+"listen.empty" = "अभी कोई रिकॉर्ड नहीं। थोड़ा सुनें, पहला स्तंभ यहाँ दिखेगा।";
+"listen.footer" = "आँकड़े सिर्फ़ इस डिवाइस पर बनते हैं। रोका या म्यूट किया समय नहीं गिना जाता, और ऐप हटाने पर मिट जाते हैं।";
+"listen.slot.morning" = "सुबह";
+"listen.slot.afternoon" = "दोपहर";
+"listen.slot.evening" = "शाम";
+"listen.slot.night" = "देर रात";
+"import.sheet.title" = "दस्तावेज़ जोड़ें";
+"import.sheet.files" = "फ़ाइल से चुनें";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML और तस्वीरें। एक से ज़्यादा चुन सकते हैं।";
+"import.sheet.other" = "WeChat, QQ या मेल से जोड़ें";
+"import.sheet.other.hint" = "WeChat के अंदर की फ़ाइल सीधे नहीं पढ़ी जा सकती। एक बार उसे FileHear को सौंपें, फिर वह लाइब्रेरी में रहेगी।";
+"import.sheet.other.step1" = "WeChat में वह फ़ाइल खोलें";
+"import.sheet.other.step2" = "ऊपर दाएँ “…” → “किसी अन्य ऐप में खोलें”";
+"import.sheet.other.step3" = "FileHear चुनें — फ़ाइल जुड़कर तुरंत पढ़ी जाने लगेगी";
+"import.sheet.paste" = "टेक्स्ट चिपकाकर सुनें";
+"import.sheet.paste.hint" = "पहले कुछ टेक्स्ट कॉपी करें, फिर यहाँ दबाएँ: यह वाक्य-दर-वाक्य सुनने योग्य दस्तावेज़ बन जाएगा।";
+"import.sheet.scan.hint" = "एक पन्ने की फ़ोटो लें — टेक्स्ट डिवाइस पर पहचानकर सुनाया जाता है। फ़ोटो न सेव होती है न भेजी जाती है।";
+"import.sheet.footer" = "हर आयात इसी डिवाइस पर होता है: कॉपी ऐप के भीतर रहती है, आपकी मूल फ़ाइल वैसी ही रहती है, कोई सर्वर शामिल नहीं।";
+"import.paste.title" = "चिपकाया टेक्स्ट";
+"import.paste.success" = "क्लिपबोर्ड से जोड़ा गया";
+"import.paste.empty" = "क्लिपबोर्ड में पढ़ने योग्य टेक्स्ट नहीं है";

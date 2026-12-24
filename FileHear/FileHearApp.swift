@@ -37,6 +37,9 @@ struct FileHearApp: App {
                     switch phase {
                     case .background:
                         library.saveNow()
+                        // 收听画像的写入是节流的：退到后台时强制落盘，
+                        // 避免用户直接杀进程丢掉最后十几秒。
+                        ListeningStats.shared.flushIfNeeded()
                         AppLock.shared.lockIfNeeded()
                     default:
                         break

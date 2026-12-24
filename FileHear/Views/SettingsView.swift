@@ -10,6 +10,7 @@ struct SettingsView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var player: PlaybackController
     @StateObject private var lock = AppLock.shared
+    @StateObject private var listening = ListeningStats.shared
 
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -23,6 +24,7 @@ struct SettingsView: View {
                 heroSection
                 interfaceLanguageSection
                 readingSection
+                listeningSection
                 displaySection
                 securitySection
                 offlineSection
@@ -167,6 +169,29 @@ struct SettingsView: View {
             Text(L("settings.reading"))
         } footer: {
             Text(L("settings.reading.footer"))
+        }
+    }
+
+    // MARK: 收听画像
+
+    /// 把「今天听了多久」直接摆在设置里，作为进入画像页的入口：
+    /// 不用点进去也能看到这周有没有坚持，点进去才是累计、连续天数与常听时段。
+    private var listeningSection: some View {
+        Section {
+            NavigationLink {
+                ListeningProfileView()
+            } label: {
+                HStack(spacing: 10) {
+                    Label(L("listen.title"), systemImage: "chart.bar.doc.horizontal")
+                    Spacer(minLength: 8)
+                    Text(L("duration.minutes", Int((listening.todaySeconds / 60).rounded())))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .monospacedDigit()
+                }
+            }
+        } footer: {
+            Text(L("listen.subtitle"))
         }
     }
 

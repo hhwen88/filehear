@@ -286,3 +286,36 @@
 
 /* ===== 外部 App 导入提示 ===== */
 "library.import.external" = "Recebeu um arquivo no WeChat ou no e-mail? Escolha «Abrir com o FileHear» e ele entra na biblioteca.";
+
+/* ===== 收听画像 · 导入方式（本轮补充） ===== */
+"listen.title" = "Perfil de escuta";
+"listen.subtitle" = "Só conta o tempo que realmente tocou neste aparelho. Nada é enviado nem sincronizado.";
+"listen.total" = "Total ouvido";
+"listen.today" = "Hoje";
+"listen.week" = "Esta semana";
+"listen.done" = "Concluídos";
+"listen.chart" = "Últimos 7 dias";
+"listen.streak.days" = "%d dias seguidos";
+"listen.avg" = "Média diária";
+"listen.best" = "Horário habitual";
+"listen.empty" = "Ainda não há registros. Ouça um pouco e a primeira barra aparece aqui.";
+"listen.footer" = "Os números são calculados neste aparelho: tempo pausado ou no mudo não conta e tudo some ao excluir o app.";
+"listen.slot.morning" = "Manhã";
+"listen.slot.afternoon" = "Tarde";
+"listen.slot.evening" = "Noite";
+"listen.slot.night" = "Madrugada";
+"import.sheet.title" = "Importar documento";
+"import.sheet.files" = "Escolher em Arquivos";
+"import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML e imagens. Pode escolher vários.";
+"import.sheet.other" = "Do WeChat, QQ ou Mail";
+"import.sheet.other.hint" = "Arquivos dentro do WeChat não podem ser lidos diretamente: entregue-o uma vez ao FileHear e ele fica na sua biblioteca.";
+"import.sheet.other.step1" = "Abra o arquivo no WeChat";
+"import.sheet.other.step2" = "Toque em “…” no canto superior direito e depois em “Abrir em outro app”";
+"import.sheet.other.step3" = "Escolha FileHear: ele importa e já começa a analisar";
+"import.sheet.paste" = "Colar texto para ouvir";
+"import.sheet.paste.hint" = "Copie um texto e toque aqui: ele vira um documento para ouvir frase por frase.";
+"import.sheet.scan.hint" = "Fotografe uma página: o texto é reconhecido no aparelho e lido em voz alta. A foto não é salva nem enviada.";
+"import.sheet.footer" = "Tudo acontece neste aparelho: a cópia fica dentro do app, seu arquivo original não é alterado e nenhum servidor participa.";
+"import.paste.title" = "Texto colado";
+"import.paste.success" = "Importado da área de transferência";
+"import.paste.empty" = "Não há texto legível na área de transferência";

@@ -158,6 +158,25 @@
 				<string>public.html</string>
 			</array>
 		</dict>
+		<!-- 兜底：微信 / QQ / 钉钉这类 App 在「用其他应用打开」时，常常把文件
+		     包成 public.data（甚至动态 UTI）再抛出来。只声明具体类型时，
+		     系统不会把 FileHear 列进那份列表，用户就会觉得「不支持从微信导入」。
+		     这里补一条宽类型、Rank 仍是 Alternate（不抢系统默认打开方式），
+		     真正的格式判定交给 App 内的扩展名校验，不认识的仍会明确报错。 -->
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Any Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+				<string>public.item</string>
+			</array>
+		</dict>
 	</array>
 	<!-- 系统未内置 org.idpf.epub-container 的旧系统兜底声明。 -->
 	<key>UTImportedTypeDeclarations</key>

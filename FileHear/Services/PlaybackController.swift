@@ -558,6 +558,9 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
         guard isPlaying else { return }
         persistProgress()
 
+        // 供收听画像判断「这篇读完了」：只有末尾章才记一次。
+        let isLastChapter = chapterIndex + 1 >= (document?.chapters.count ?? 0)
+
         if isSleepPendingAtChapterEnd || stopAtChapterEnd {
             isSleepPendingAtChapterEnd = false
             stopAtChapterEnd = false
@@ -571,7 +574,13 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
             // 本章已是末尾：只有「继续下一章」和「读完自动下一篇」都开着，才接着读下一篇。
             if settings.autoAdvanceChapter, settings.autoPlayNextDocument,
                let id = documentID, playNextDocument(after: id) {
+                if isLastChapter {
+                    ListeningStats.shared.markCompleted(documentID: id)
+                }
                 return
+            }
+            if isLastChapter, let id = documentID {
+                ListeningStats.shared.markCompleted(documentID: id)
             }
             isPlaying = false
             stopTicker()
@@ -701,6 +710,11 @@ final class PlaybackController: NSObject, ObservableObject, AVSpeechSynthesizerD
     private func tick() {
         updateComputedProgress()
         updateNowPlaying()
+        // 收听画像：只在这个每秒 tick 里累加，暂停 / 停播都会把 ticker 停掉，
+        // 所以「听了几分钟」统计的是真的出声时长，而不是 App 前台待了多久。
+        if isPlaying {
+            ListeningStats.shared.add()
+        }
         if hasSleepTimer {
             checkSleepTimer()
         }
