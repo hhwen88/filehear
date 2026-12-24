@@ -285,7 +285,7 @@
 "voice.quality.hint" = "La voix chinoise installée est en qualité standard. Téléchargez une voix chinoise « Améliorée » ou « Premium » dans Réglages › Accessibilité › Contenu énoncé › Voix pour une prosodie bien plus naturelle.";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "Un fichier reçu dans WeChat ou par e-mail ? Choisissez « Ouvrir avec FileHear » : il arrive dans la bibliothèque.";
+"library.import.external" = "Un fichier reçu dans WeChat, Mail ou une autre app ? Partagez-le ou utilisez « Ouvrir dans une autre app » : il arrive dans votre bibliothèque.";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "Profil d’écoute";
@@ -307,11 +307,11 @@
 "import.sheet.title" = "Importer un document";
 "import.sheet.files" = "Choisir dans Fichiers";
 "import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML et images. Plusieurs fichiers possibles.";
-"import.sheet.other" = "Depuis WeChat, QQ ou Mail";
-"import.sheet.other.hint" = "Les fichiers internes à WeChat ne sont pas lisibles directement : confiez-le une fois à FileHear, il restera dans votre bibliothèque.";
-"import.sheet.other.step1" = "Ouvrez le fichier dans WeChat";
-"import.sheet.other.step2" = "Touchez “…” en haut à droite puis “Ouvrir dans une autre app”";
-"import.sheet.other.step3" = "Choisissez FileHear : l’import et l’analyse démarrent aussitôt";
+"import.sheet.other" = "Depuis une autre app (WeChat, QQ, Mail, Telegram, navigateur…)";
+"import.sheet.other.hint" = "iOS interdit à une app de lire directement les fichiers d'une autre. Ouvrez le fichier dans n'importe quelle app, puis utilisez Partager ou « Ouvrir dans une autre app » pour le confier à FileHear.";
+"import.sheet.other.step1" = "Ouvrez le fichier dans n'importe quelle app : WeChat, QQ, Mail, Telegram, WhatsApp ou un téléchargement du navigateur";
+"import.sheet.other.step2" = "Touchez Partager ou « … » → « Ouvrir dans une autre app » ; si vous ne voyez que « Enregistrer dans Fichiers », enregistrez-le d'abord";
+"import.sheet.other.step3" = "Choisissez FileHear, ou revenez ici et touchez « Choisir dans Fichiers » : le fichier est analysé aussitôt";
 "import.sheet.paste" = "Coller un texte à lire";
 "import.sheet.paste.hint" = "Copiez d’abord un texte, puis touchez ici : il devient un document lisible phrase par phrase.";
 "import.sheet.scan.hint" = "Photographiez une page : le texte est reconnu sur l’appareil puis lu à voix haute. La photo n’est ni enregistrée ni envoyée.";

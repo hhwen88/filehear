@@ -285,7 +285,7 @@
 "voice.quality.hint" = "Suara Mandarin yang terpasang masih kualitas standar. Unduh suara Mandarin “Ditingkatkan” atau “Premium” di Pengaturan › Aksesibilitas › Konten Ucapan › Suara agar jeda dan intonasinya jauh lebih alami.";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "Dapat berkas di WeChat atau email? Pilih “Buka dengan FileHear” dan berkas langsung masuk ke pustaka.";
+"library.import.external" = "Dapat berkas dari WeChat, Mail, atau aplikasi lain? Bagikan atau pakai “Buka di aplikasi lain” — berkas langsung masuk ke pustaka.";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "Profil mendengarkan";
@@ -307,11 +307,11 @@
 "import.sheet.title" = "Impor dokumen";
 "import.sheet.files" = "Pilih dari Files";
 "import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML, dan gambar. Bisa pilih beberapa.";
-"import.sheet.other" = "Dari WeChat, QQ, atau Mail";
-"import.sheet.other.hint" = "Berkas di dalam WeChat tidak bisa dibaca langsung: serahkan sekali ke FileHear, lalu tersimpan di pustaka.";
-"import.sheet.other.step1" = "Buka berkas itu di WeChat";
-"import.sheet.other.step2" = "Ketuk “…” di kanan atas, lalu “Buka di app lain”";
-"import.sheet.other.step3" = "Pilih FileHear — langsung diimpor dan mulai dianalisis";
+"import.sheet.other" = "Dari aplikasi lain (WeChat, QQ, Mail, Telegram, browser…)";
+"import.sheet.other.hint" = "iOS tidak mengizinkan satu aplikasi membaca berkas aplikasi lain secara langsung. Buka berkas di aplikasi apa pun, lalu pakai Bagikan atau “Buka di aplikasi lain” untuk menyerahkannya ke FileHear.";
+"import.sheet.other.step1" = "Buka berkas di aplikasi apa pun: WeChat, QQ, Mail, Telegram, WhatsApp, atau unduhan browser";
+"import.sheet.other.step2" = "Ketuk Bagikan atau “…” → “Buka di aplikasi lain”; jika hanya ada “Simpan ke Files”, simpan dulu";
+"import.sheet.other.step3" = "Pilih FileHear, atau kembali ke sini dan ketuk “Pilih dari Files”: berkas langsung dianalisis dan masuk ke pustaka";
 "import.sheet.paste" = "Tempel teks untuk didengar";
 "import.sheet.paste.hint" = "Salin teks dulu, lalu ketuk di sini: teks menjadi dokumen yang bisa didengar per kalimat.";
 "import.sheet.scan.hint" = "Foto satu halaman: teks dikenali di perangkat lalu dibacakan. Foto tidak disimpan atau diunggah.";

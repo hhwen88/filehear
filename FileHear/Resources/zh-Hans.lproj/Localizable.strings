@@ -298,7 +298,7 @@
 "voice.quality.hint" = "当前中文音色是标准音质。到「设置 › 辅助功能 › 朗读内容 › 声音」下载「增强」或「高清」中文音色后，断句和语气会自然很多。";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "从微信、QQ 或邮件收到文件时，选「用其他软件打开」→ FileHear，文件会直接进书库。";
+"library.import.external" = "从微信、邮件或任何 App 收到文件？用「共享 / 用其他应用打开」交给 FileHear，它会直接进书库。";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "收听画像";
@@ -320,11 +320,11 @@
 "import.sheet.title" = "导入文档";
 "import.sheet.files" = "从「文件」选择";
 "import.sheet.files.hint" = "支持 PDF、EPUB、Word（DOCX / DOC）、TXT、Markdown、HTML 与图片，可多选。";
-"import.sheet.other" = "从微信 / QQ / 邮件导入";
-"import.sheet.other.hint" = "微信里的文件不能直接读取，需要你在微信里把它交给 FileHear 一次；之后它就留在书库里。";
-"import.sheet.other.step1" = "在微信里打开这个文件";
-"import.sheet.other.step2" = "点右上角「…」→「用其他应用打开」";
-"import.sheet.other.step3" = "选择 FileHear，文件会自动进书库并开始解析";
+"import.sheet.other" = "从其他 App 导入（微信 / QQ / 邮件 / Telegram / 浏览器…）";
+"import.sheet.other.hint" = "iOS 不允许一个 App 直接读取另一个 App 的文件。请在任意 App 里打开文件，用「共享」或「用其他应用打开」把它交给 FileHear。";
+"import.sheet.other.step1" = "在任意 App 里打开文件（微信、QQ、邮件、Telegram、WhatsApp、浏览器下载都可以）";
+"import.sheet.other.step2" = "点「共享」或「…」→「用其他应用打开」；如果只有「存储到文件」，就先存进「文件」App";
+"import.sheet.other.step3" = "选 FileHear，或回到本页点「从『文件』选择」——文件自动解析并进入书库";
 "import.sheet.paste" = "粘贴文本朗读";
 "import.sheet.paste.hint" = "先复制一段文字，再点这里：它会变成一篇可以逐句朗读的文档。";
 "import.sheet.scan.hint" = "拍一页纸，端侧识别文字后直接朗读；照片不保存、不上传。";

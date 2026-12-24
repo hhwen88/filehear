@@ -285,7 +285,7 @@
 "voice.quality.hint" = "La voz en chino instalada es de calidad estándar. Descarga una voz china «Mejorada» o «Premium» en Ajustes › Accesibilidad › Contenido leído › Voces para una entonación mucho más natural.";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "¿Un archivo en WeChat o en el correo? Elige «Abrir con FileHear» y aparecerá en la biblioteca.";
+"library.import.external" = "¿Un archivo de WeChat, Mail o cualquier otra app? Compártelo o usa «Abrir en otra app» y llegará a tu biblioteca.";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "Perfil de escucha";
@@ -307,11 +307,11 @@
 "import.sheet.title" = "Importar documento";
 "import.sheet.files" = "Elegir desde Archivos";
 "import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML e imágenes. Puedes elegir varios.";
-"import.sheet.other" = "Desde WeChat, QQ o Correo";
-"import.sheet.other.hint" = "Los archivos dentro de WeChat no se pueden leer directamente: entrégaselo una vez a FileHear y se quedará en tu biblioteca.";
-"import.sheet.other.step1" = "Abre el archivo en WeChat";
-"import.sheet.other.step2" = "Toca “…” arriba a la derecha y luego “Abrir en otra app”";
-"import.sheet.other.step3" = "Elige FileHear: se importa y empieza a analizarse al momento";
+"import.sheet.other" = "Desde otra app (WeChat, QQ, Mail, Telegram, navegador…)";
+"import.sheet.other.hint" = "iOS no permite que una app lea los archivos de otra. Abre el archivo en cualquier app y usa Compartir o «Abrir en otra app» para entregárselo a FileHear.";
+"import.sheet.other.step1" = "Abre el archivo en cualquier app: WeChat, QQ, Mail, Telegram, WhatsApp o una descarga del navegador";
+"import.sheet.other.step2" = "Toca Compartir o «…» → «Abrir en otra app»; si solo ves «Guardar en Archivos», guárdalo primero";
+"import.sheet.other.step3" = "Elige FileHear o vuelve aquí y toca «Elegir de Archivos»: se analiza al instante y entra en tu biblioteca";
 "import.sheet.paste" = "Pegar texto para escuchar";
 "import.sheet.paste.hint" = "Copia un texto y toca aquí: se convierte en un documento que puedes escuchar frase por frase.";
 "import.sheet.scan.hint" = "Fotografía una página: el texto se reconoce en el dispositivo y se lee en voz alta. La foto no se guarda ni se sube.";

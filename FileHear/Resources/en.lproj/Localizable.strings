@@ -299,7 +299,7 @@
 "voice.quality.hint" = "The Chinese voice installed now is standard quality. Download an Enhanced or Premium Chinese voice in Settings › Accessibility › Spoken Content › Voices for much more natural phrasing.";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "Got a file in WeChat, Mail or another app? Choose “Open with FileHear” and it lands in the library.";
+"library.import.external" = "Got a file from WeChat, Mail or any other app? Use Share / “Open in another app” to hand it to FileHear — it lands in your library.";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "Listening profile";
@@ -321,11 +321,11 @@
 "import.sheet.title" = "Import a document";
 "import.sheet.files" = "Choose from Files";
 "import.sheet.files.hint" = "PDF, EPUB, Word (DOCX / DOC), TXT, Markdown, HTML and images. You can pick several.";
-"import.sheet.other" = "From WeChat, QQ or Mail";
-"import.sheet.other.hint" = "Files inside WeChat can't be read directly: hand one over to FileHear once and it stays in your library.";
-"import.sheet.other.step1" = "Open the file in WeChat";
-"import.sheet.other.step2" = "Tap “…” at the top right, then “Open in another app”";
-"import.sheet.other.step3" = "Pick FileHear — it imports and starts parsing right away";
+"import.sheet.other" = "From another app (WeChat, QQ, Mail, Telegram, browser…)";
+"import.sheet.other.hint" = "iOS doesn't let one app read another app's files directly. Open the file in any app, then use Share or “Open in another app” to hand it to FileHear.";
+"import.sheet.other.step1" = "Open the file in any app — WeChat, QQ, Mail, Telegram, WhatsApp or a browser download";
+"import.sheet.other.step2" = "Tap Share or “…” → “Open in another app”; if you only see “Save to Files”, save it to Files first";
+"import.sheet.other.step3" = "Pick FileHear, or come back here and tap “Choose from Files” — it parses and lands in your library";
 "import.sheet.paste" = "Paste text to listen";
 "import.sheet.paste.hint" = "Copy some text first, then tap here: it becomes a document you can listen to sentence by sentence.";
 "import.sheet.scan.hint" = "Photograph a page — text is recognised on-device and read aloud; the photo is neither saved nor uploaded.";

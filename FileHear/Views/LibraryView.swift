@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 
 // MARK: - 书库
 
@@ -10,7 +9,6 @@ struct LibraryView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var player: PlaybackController
 
-    @State private var showImporter = false
     @State private var showImportSheet = false
     @State private var searchText = ""
     @State private var renaming: FHDocumentSummary?
@@ -55,22 +53,6 @@ struct LibraryView: View {
         !library.documents.isEmpty
     }
 
-    /// 文件选择器里只出现真正支持的格式：列表来自 `FHDocumentFormat.supportedExtensions`，
-/// 避免用户选中 .pages、.rtf、.zip 之后才在解析阶段失败。
-    private var allowedTypes: [UTType] {
-        var types: [UTType] = [.pdf, .plainText, .html, .jpeg, .png]
-        if let heic = UTType(filenameExtension: "heic") { types.append(heic) }
-        if let heif = UTType(filenameExtension: "heif") { types.append(heif) }
-        for ext in FHDocumentFormat.supportedExtensions {
-            if let type = UTType(filenameExtension: ext) { types.append(type) }
-        }
-        // Word 97 的 UTI 在部分系统上不会由扩展名自动推断出来，这里显式补一条。
-        if let legacyDoc = UTType("com.microsoft.word.doc") { types.append(legacyDoc) }
-
-        var seen = Set<String>()
-        return types.filter { seen.insert($0.identifier).inserted }
-    }
-
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
@@ -94,20 +76,10 @@ struct LibraryView: View {
                     NowPlayingMiniBar(summary: summary) { path = [summary] }
                 }
             }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: allowedTypes,
-                allowsMultipleSelection: true
-            ) { result in
-                handleImport(result)
-            }
             .sheet(isPresented: $showImportSheet) {
-                ImportSheetView(
-                    onPickFiles: { showImporter = true },
-                    onScan: { showCamera = true }
-                )
-                .environmentObject(library)
-                .environmentObject(settings)
+                ImportSheetView(onScan: { showCamera = true })
+                    .environmentObject(library)
+                    .environmentObject(settings)
             }
             .sheet(isPresented: $showCamera) {
                 DocumentCameraView(
@@ -590,19 +562,6 @@ struct LibraryView: View {
     }
 
     // MARK: 动作
-
-    private func handleImport(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            Task {
-                for url in urls {
-                    await library.importFile(at: url)
-                }
-            }
-        case .failure(let error):
-            library.banner = .failure(error.localizedDescription)
-        }
-    }
 
     private func handleDrop(_ urls: [URL]) -> Bool {
         guard !urls.isEmpty else { return false }

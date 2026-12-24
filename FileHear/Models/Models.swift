@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 // MARK: - 文档格式
 
@@ -34,6 +35,24 @@ enum FHDocumentFormat: String, Codable, CaseIterable, Sendable {
         "pdf", "epub", "docx", "doc", "txt", "md", "markdown", "html", "htm",
         "jpg", "jpeg", "png", "heic", "heif"
     ]
+
+    /// 文件选择器允许的类型：与 `supportedExtensions` 完全对齐，
+    /// 避免用户选中 .pages / .rtf / .zip 之后才在解析阶段失败。
+    /// 放在格式枚举上，是因为「书库页」和「导入面板」两处都要弹文件选择器，
+    /// 各写一份迟早会走偏。
+    static var importableContentTypes: [UTType] {
+        var types: [UTType] = [.pdf, .plainText, .html, .jpeg, .png]
+        if let heic = UTType(filenameExtension: "heic") { types.append(heic) }
+        if let heif = UTType(filenameExtension: "heif") { types.append(heif) }
+        for ext in supportedExtensions {
+            if let type = UTType(filenameExtension: ext) { types.append(type) }
+        }
+        // Word 97 的 UTI 在部分系统上不会由扩展名自动推断出来，这里显式补一条。
+        if let legacyDoc = UTType("com.microsoft.word.doc") { types.append(legacyDoc) }
+
+        var seen = Set<String>()
+        return types.filter { seen.insert($0.identifier).inserted }
+    }
 
     var displayName: String {
         switch self {

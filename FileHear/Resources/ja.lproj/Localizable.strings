@@ -285,7 +285,7 @@
 "voice.quality.hint" = "現在の中国語音声は標準品質です。「設定 › アクセシビリティ › 読み上げコンテンツ › 声」で「拡張」または「プレミアム」の中国語音声をダウンロードすると、区切りと抑揚が格段に自然になります。";
 
 /* ===== 外部 App 导入提示 ===== */
-"library.import.external" = "WeChat やメールで受け取ったファイルは「他のアプリで開く」→ FileHear を選ぶと、そのまま書庫に入ります。";
+"library.import.external" = "WeChat・メール・その他のアプリで受け取ったファイルは、「共有」／「他のアプリで開く」から FileHear に渡せば書庫に入ります。";
 
 /* ===== 收听画像 · 导入方式（本轮补充） ===== */
 "listen.title" = "再生プロフィール";
@@ -307,11 +307,11 @@
 "import.sheet.title" = "文書を読み込む";
 "import.sheet.files" = "「ファイル」から選ぶ";
 "import.sheet.files.hint" = "PDF、EPUB、Word（DOCX / DOC）、TXT、Markdown、HTML、画像に対応。複数選択できます。";
-"import.sheet.other" = "WeChat・QQ・メールから読み込む";
-"import.sheet.other.hint" = "WeChat 内のファイルは直接読めません。一度だけ FileHear に渡してください。以後はライブラリに残ります。";
-"import.sheet.other.step1" = "WeChat でそのファイルを開く";
-"import.sheet.other.step2" = "右上の「…」→「他のアプリで開く」";
-"import.sheet.other.step3" = "FileHear を選ぶと、読み込んで解析を始めます";
+"import.sheet.other" = "他のアプリから読み込む（WeChat / QQ / メール / Telegram / ブラウザ…）";
+"import.sheet.other.hint" = "iOS では、あるアプリが別のアプリのファイルを直接読むことはできません。任意のアプリでファイルを開き、「共有」または「他のアプリで開く」から FileHear に渡してください。";
+"import.sheet.other.step1" = "任意のアプリ（WeChat、QQ、メール、Telegram、WhatsApp、ブラウザのダウンロード）でファイルを開く";
+"import.sheet.other.step2" = "「共有」または「…」→「他のアプリで開く」をタップ。「ファイルに保存」しかない場合は先にファイル App へ保存";
+"import.sheet.other.step3" = "FileHear を選ぶか、この画面に戻って「ファイルから選択」をタップすると、自動で解析されます";
 "import.sheet.paste" = "テキストを貼り付けて再生";
 "import.sheet.paste.hint" = "先に文章をコピーしてからタップ。文ごとに再生できる文書になります。";
 "import.sheet.scan.hint" = "紙を 1 枚撮ると、端末内で文字を認識してそのまま読み上げます。写真は保存も送信もされません。";
